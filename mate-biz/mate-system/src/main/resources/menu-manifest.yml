@@ -1,0 +1,44 @@
+# ============================================================
+# mate-system CMS 菜单自描述清单
+# 启动期由 mate-menu-starter MenuAutoRegistrar 幂等注册(classpath*: 聚合),
+# code 为稳定键, 数字 id 由 mate-system 内部分配并绑定超管角色。
+# path 与 mate-ui apps/admin router/dynamic.ts VIEW_MAP 注册路径一一对应,
+# perms 与 CmsAdminController 的 @SaCheckPermission 保持同步。
+# ============================================================
+menus:
+  - code: cms.management
+    name: 内容管理
+    nameEn: CMS
+    path: /cms
+    type: M
+    icon: LayoutDashboard
+    sort: 9
+    children:
+      # ---- 壁纸管理 ----
+      - code: cms.wallpaper
+        name: 壁纸管理
+        nameEn: Wallpapers
+        path: /cms/wallpapers
+        component: cms/WallpaperList
+        perms: cms:wallpaper:list
+        type: C
+        icon: Image
+        sort: 1
+        children:
+          - { code: cms.wallpaper.add, name: 壁纸新增, perms: cms:wallpaper:add, type: F, sort: 1 }
+          - { code: cms.wallpaper.edit, name: 壁纸编辑, perms: cms:wallpaper:edit, type: F, sort: 2 }
+          - { code: cms.wallpaper.delete, name: 壁纸删除, perms: cms:wallpaper:delete, type: F, sort: 3 }
+      # ---- 首页导航 ----
+      - code: cms.nav
+        name: 首页导航
+        nameEn: Home Nav
+        path: /cms/navs
+        component: cms/NavList
+        perms: cms:nav:list
+        type: C
+        icon: Grid3x3
+        sort: 2
+        children:
+          - { code: cms.nav.add, name: 导航新增, perms: cms:nav:add, type: F, sort: 1 }
+          - { code: cms.nav.edit, name: 导航编辑, perms: cms:nav:edit, type: F, sort: 2 }
+          - { code: cms.nav.delete, name: 导航删除, perms: cms:nav:delete, type: F, sort: 3 }

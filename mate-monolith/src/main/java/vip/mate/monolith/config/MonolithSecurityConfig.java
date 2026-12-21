@@ -91,6 +91,10 @@ public class MonolithSecurityConfig implements WebMvcConfigurer {
                         "/api/v1/shop/cart/**",
                         "/api/v1/shop/coupons/**",
                         "/api/v1/shop/orders/**",
+                        // CMS 公开只读(首页壁纸/导航宫格): 精确匹配匿名可取,
+                        // 后台 /api/v1/cms/admin/** 不在此列, 仍走 admin StpUtil + @SaCheckPermission
+                        "/api/v1/cms/wallpapers",
+                        "/api/v1/cms/navs",
                         "/api/v1/sso/callback/**",
                         "/actuator/health",
                         "/actuator/info"
