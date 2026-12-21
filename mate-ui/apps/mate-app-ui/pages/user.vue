@@ -10,7 +10,7 @@
         </van-image>
         <div class="pf-info">
           <div class="pf-name">{{ member.nickname || member.username || '会员' }}</div>
-          <div class="pf-sub">账号 {{ maskAccount(member.username) }} · NO.{{ member.memberNo || '-' }}</div>
+          <div class="pf-sub">账号 {{ maskAccount(member.username) }}</div>
         </div>
         <van-tag v-if="member.isVip === 1" type="warning" round>VIP 至 {{ fmtDate(member.vipExpireAt, false) }}</van-tag>
         <van-tag v-else plain round>去开通</van-tag>
@@ -30,13 +30,7 @@
         <van-cell title="公共挂历" icon="calendar-o" is-link @click="navigateTo('/calendar')" />
         <van-cell title="基础信息" icon="contact" is-link @click="navigateTo('/profile')" />
         <van-cell title="修改密码" icon="lock" is-link @click="navigateTo('/password')" />
-      </div>
-
-      <div class="card">
-        <van-cell title="手机号" :value="maskMobile(member.mobile)" />
-        <van-cell title="注册渠道" :value="member.channel || member.registerSource || '-'" />
-        <van-cell title="推荐人" :value="member.referee || '-'" />
-        <van-cell title="上次登录" :value="fmtDate(member.lastLoginAt)" />
+        <van-cell title="账号信息" icon="info-o" is-link @click="navigateTo('/account')" />
       </div>
 
       <div class="logout-row">
@@ -54,7 +48,7 @@ import { ref } from 'vue'
 import { showToast } from 'vant'
 import { navigateTo } from '#app'
 import type { Member } from '@matecloud/core'
-import { fmtDate, maskAccount, maskMobile } from '~/utils/fmt'
+import { fmtDate, maskAccount } from '~/utils/fmt'
 
 definePageMeta({ middleware: ['member-auth'] })
 useSeoMeta({ title: '个人中心 | 公文库', robots: 'noindex' })

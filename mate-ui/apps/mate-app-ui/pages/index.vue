@@ -59,12 +59,6 @@
     </div>
     <div v-if="!pending && !products?.length" class="empty-tip">暂无在售套餐</div>
 
-    <!-- 订单/优惠券收敛到个人中心, 购物车改为全局浮动气泡 -->
-    <div class="quick-entries">
-      <div class="qe-item" @click="navigateTo('/calendar')"><van-icon name="calendar-o" /><span>公共挂历</span></div>
-      <div class="qe-item" @click="navigateTo('/user')"><van-icon name="user-o" /><span>个人中心</span></div>
-    </div>
-
     <AppTabBar />
   </div>
 </template>
@@ -132,7 +126,4 @@ async function quickBuy(productId: string) {
 .vh-desc { font-size: 12px; color: rgba(0,0,0,0.6); margin: 6px 0 12px; }
 .vh-btns { display: flex; justify-content: center; gap: 12px; }
 .load-center { display: flex; justify-content: center; padding: 30px 0; }
-.quick-entries { display: flex; justify-content: space-around; background: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.45); border-radius: 12px; padding: 14px 6px; margin-top: 16px; }
-.qe-item { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: rgba(0,0,0,0.88); cursor: pointer; }
-.qe-item .van-icon { font-size: 22px; color: #1677ff; }
 </style>
