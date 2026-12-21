@@ -99,10 +99,11 @@ useSeoMeta({
   ogDescription: '在线开通会员，畅享文档 + AI 权益',
 })
 
-// ---- 选中套餐(默认"热销/超值"角标卡, 突出主推; 无则第一张) ----
+// ---- 选中套餐(默认主推卡: 角标为"推荐"的优先, 其次任意带角标卡, 无则第一张; 角标文案后台可配) ----
 const current = ref<ShopProduct | null>(null)
 onMounted(() => {
-  const hot = plans.value?.find((p) => p.tag && p.tag !== '推荐') ?? plans.value?.[0]
+  const list = plans.value ?? []
+  const hot = list.find((p) => p.tag === '推荐') ?? list.find((p) => p.tag) ?? list[0]
   if (hot) current.value = hot
 })
 function select(p: ShopProduct) { current.value = p }
