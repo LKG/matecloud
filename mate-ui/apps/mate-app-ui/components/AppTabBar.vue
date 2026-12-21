@@ -27,7 +27,7 @@ function aiComingSoon() {
 /* 注意: van-tabbar 根元素会继承本组件 data-v 属性, 直接写类选择器即可;
    若用 :deep(.van-tabbar) 会编译成后代选择器反而匹配不到自身。 */
 .van-tabbar.nav-shell {
-  left: 24px;
+  left: 46px; /* 左侧多留空, 与 AI 球拉开间距 */
   right: 12px;
   width: auto; /* 覆盖 Vant 默认 width:100%, 否则 right 被忽略导致右侧溢出 */
   bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
@@ -54,7 +54,7 @@ function aiComingSoon() {
 }
 .ai-avatar {
   position: relative;
-  margin-left: -23px; /* 球宽 50(含描边), 左半探出屏幕外 */
+  margin-left: -13px; /* 球宽 50(含描边), 仅左四分之一探出屏幕外 */
   width: 46px;
   height: 46px;
   border-radius: 50%;
