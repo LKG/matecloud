@@ -31,6 +31,7 @@ import vip.mate.member.member.application.command.MemberAuthService;
 import vip.mate.member.member.application.command.ProfileCommand;
 import vip.mate.member.member.application.query.MemberQueryService;
 import vip.mate.member.member.domain.model.entity.Member;
+import vip.mate.member.level.domain.model.entity.MemberLevel;
 import vip.mate.member.signin.application.command.SignInService;
 import vip.mate.member.types.exception.MemberErrorCode;
 
@@ -59,6 +60,12 @@ public class MemberController {
         String id = resolveMemberId(memberId);
         Member member = queryService.findMember(id);
         return member == null ? Result.fail(MemberErrorCode.MEMBER_NOT_FOUND) : Result.ok(member);
+    }
+
+    /** 等级体系为公开配置(个人中心星级/等级说明展示), 无需会员会话。 */
+    @GetMapping("/levels")
+    public Result<List<MemberLevel>> levels() {
+        return Result.ok(queryService.listLevels());
     }
 
     /** 个人中心: 更新资料。 */

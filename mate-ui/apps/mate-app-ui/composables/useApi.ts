@@ -1,7 +1,7 @@
 // 会员端 API 层: $fetch 封装(不直接用 core 的 axios client —— 其绑定
 // localStorage, 无法在 SSR 运行)。类型复用 @matecloud/core(仅类型导入)。
 import type {
-  Member, MemberAuthResult, MemberProfileCommand,
+  Member, MemberAuthResult, MemberLevel, MemberProfileCommand,
   ShopProduct, ShopCartItem, ShopCouponCenterItem, ShopMemberCoupon,
   ShopOrder, ShopOrderResult, ShopCheckoutCoupon, ShopOrderCreateCommand,
   CalendarReminder, ReminderCommand,
@@ -58,6 +58,7 @@ export function useApi() {
     memberSendSms: (mobile: string) => call<void>('/member/auth/sms', { method: 'POST', body: { mobile } }),
     memberLogout: () => call<void>('/member/auth/logout', { method: 'POST' }),
     memberInfo: () => call<Member>('/member/info'),
+    memberLevels: () => call<MemberLevel[]>('/member/levels'),
     memberUpdateProfile: (data: MemberProfileCommand) => call<Member>('/member/profile', { method: 'PUT', body: data }),
     memberChangePassword: (oldPassword: string, newPassword: string) =>
       call<void>('/member/password', { method: 'PUT', body: { oldPassword, newPassword } }),

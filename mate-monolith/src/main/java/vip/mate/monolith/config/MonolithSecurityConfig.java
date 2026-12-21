@@ -72,6 +72,8 @@ public class MonolithSecurityConfig implements WebMvcConfigurer {
                         "/api/v1/member/password",
                         "/api/v1/member/sign-in",
                         "/api/v1/member/sign-ins",
+                        // 等级体系公开配置: 个人中心星级展示匿名可读
+                        "/api/v1/member/levels",
                         // 公共挂历页: 今日电影/图书推荐允许匿名读取
                         "/api/v1/calendar/movie/today",
                         "/api/v1/calendar/book/today",
