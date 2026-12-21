@@ -75,7 +75,6 @@
       <div class="mk-body">
         <div class="mk-date">补签日: {{ picked }}</div>
         <div class="mk-line">补签卡余额: <b>{{ makeupCards }}</b> 张 · 积分: <b>{{ points }}</b></div>
-        <div class="mk-note">每次补签消耗 1 张, 仅回填记录不产生当日积分/成长值</div>
         <div class="mk-acts">
           <van-button size="small" plain color="#ff6a00" :loading="exChanging" @click.stop="doExchange">200 积分兑换 1 张</van-button>
           <van-button size="small" plain @click.stop="gotoBuyCard">购买补签卡</van-button>
@@ -280,6 +279,5 @@ onMounted(() => { load(); pick(todayStr()) })
 .mk-date { font-size: 14px; font-weight: 700; color: rgba(0, 0, 0, 0.88); }
 .mk-line { font-size: 13px; color: rgba(0, 0, 0, 0.65); margin-top: 8px; }
 .mk-line b { color: #ff6a00; }
-.mk-note { font-size: 11px; color: rgba(0, 0, 0, 0.45); margin-top: 6px; line-height: 1.5; }
 .mk-acts { display: flex; gap: 10px; margin-top: 12px; }
 </style>
