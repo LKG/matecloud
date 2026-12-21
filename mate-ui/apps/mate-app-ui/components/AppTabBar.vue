@@ -36,7 +36,7 @@ function aiComingSoon() {
   border-top: none;
   border-radius: 29px;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.10);
-  padding-left: 62px; /* 卡内左端留给 AI 球, 导航项从球右侧开始 */
+  padding-left: 40px; /* 导航项避开左侧探入的 AI 球 */
 }
 /* Vant hairline 伪元素是直角 1px 白线, 不跟随圆角——深色页面下会在弧角外漏白线 */
 .van-tabbar.nav-shell::after {
@@ -44,10 +44,10 @@ function aiComingSoon() {
 }
 :deep(.van-tabbar-item__icon) { font-size: 20px; }
 
-/* AI 球: 嵌在导航卡左端内, 与卡片同体, 左右圆角对称 */
+/* AI 球: 统一贴屏幕最左, 宽度的 1/5 被屏幕隐藏, 右侧探入导航卡左缘 */
 .ai-float {
   position: fixed;
-  left: 20px;
+  left: 0;
   bottom: calc(env(safe-area-inset-bottom, 0px) + 9px);
   z-index: 2002; /* 压在导航卡之上 */
   display: flex;
@@ -59,6 +59,7 @@ function aiComingSoon() {
 }
 .ai-avatar {
   position: relative;
+  margin-left: -10px; /* 球宽 50(含描边), 左 1/5 藏进屏幕边缘外 */
   width: 46px;
   height: 46px;
   border-radius: 50%;
@@ -84,5 +85,5 @@ function aiComingSoon() {
   color: #fff;
   border: 1px solid #fff;
 }
-.ai-label { font-size: 9px; color: rgba(0, 0, 0, 0.55); line-height: 1.2; margin-left: 4px; }
+.ai-label { font-size: 9px; color: rgba(0, 0, 0, 0.55); line-height: 1.2; margin-left: 2px; }
 </style>
