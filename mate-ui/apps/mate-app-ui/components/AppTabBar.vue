@@ -38,6 +38,10 @@ function aiComingSoon() {
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.10);
   padding-left: 12px; /* 导航项稍避开左侧探入的 AI 球 */
 }
+/* Vant hairline 伪元素是直角 1px 白线, 不跟随圆角——深色页面下会在弧角外漏白线 */
+.van-tabbar.nav-shell::after {
+  display: none;
+}
 :deep(.van-tabbar-item__icon) { font-size: 20px; }
 
 /* AI 球: 贴着导航卡左端完整平滑展示(不被屏幕裁切) */
