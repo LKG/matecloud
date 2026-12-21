@@ -3,17 +3,23 @@
     <!-- 选中壁纸层(仅客户端选定后渲染, 无则回退 body 渐变) -->
     <div v-if="wallpaperUrl" class="home-wallpaper" :style="{ backgroundImage: `url(${wallpaperUrl})` }" />
 
-    <!-- 顶部控件: 左自定义 / 右我的 + 设置 -->
+    <!-- 顶部控件: 左自定义 / 右 暗黑·语言·设置·我的 (紧凑贴边) -->
     <div class="home-topbar">
-      <button class="hb-btn hb-left" @click="customizeOpen = true">
+      <button class="hb-pill" @click="customizeOpen = true">
         <van-icon name="apps-o" />
         <span>自定义</span>
       </button>
       <div class="hb-right">
-        <button class="hb-icon" title="设置" @click="settingsOpen = true">
+        <button class="hb-ico" :title="isDark ? '切到浅色' : '切到暗黑'" @click="toggleDark">
+          <span class="hb-glyph">{{ isDark ? '☀️' : '🌙' }}</span>
+        </button>
+        <button class="hb-ico" title="语言 / Language" @click="langOpen = true">
+          <span class="hb-glyph hb-lang">文<small>A</small></span>
+        </button>
+        <button class="hb-ico" title="设置" @click="settingsOpen = true">
           <van-icon name="setting-o" />
         </button>
-        <button class="hb-icon" title="我的" @click="navigateTo('/user')">
+        <button class="hb-ico" title="我的" @click="navigateTo('/user')">
           <van-icon name="user-o" />
         </button>
       </div>
@@ -50,18 +56,28 @@
       @toggle-nav="toggleNav"
     />
     <SettingsSheet v-model:show="settingsOpen" />
+    <van-action-sheet
+      v-model:show="langOpen"
+      :actions="langActions"
+      cancel-text="取消"
+      close-on-click-action
+      @select="onPickLang"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
 import { navigateTo } from '#app'
+import { showToast } from 'vant'
 import type { CmsNav, CmsWallpaper } from '@matecloud/core'
+import { LOCALE_OPTIONS, type LocaleCode } from '~/composables/useLocale'
 import CustomizeSheet from '~/components/CustomizeSheet.vue'
 import SettingsSheet from '~/components/SettingsSheet.vue'
 
 const API = useApi()
-const { isDark } = useTheme()
+const { isDark, toggle: toggleDark } = useTheme()
+const { locale, setLocale } = useLocale()
 
 // SSR 取公开壁纸 + 导航, 首屏即可宫格化, 利于 SEO
 const { data: wallpapers, pending } = await useAsyncData('cms-wallpapers', () => API.cmsWallpapers().catch(() => [] as CmsWallpaper[]))
@@ -85,6 +101,14 @@ const selectedWallpaperId = ref('')
 const hiddenNavIds = ref<string[]>([])
 const customizeOpen = ref(false)
 const settingsOpen = ref(false)
+const langOpen = ref(false)
+const langActions = computed(() => LOCALE_OPTIONS.map((o) => ({ name: o.name + (o.code === locale.value ? ' ✓' : '') })))
+function onPickLang(_action: unknown, index: number) {
+  const code = LOCALE_OPTIONS[index]?.code as LocaleCode | undefined
+  if (!code) return
+  setLocale(code)
+  showToast('语言偏好已保存，界面多语言即将上线')
+}
 
 onMounted(() => {
   try {
@@ -133,21 +157,23 @@ watch(isDark, () => {})
 </script>
 
 <style scoped>
-.home { min-height: 100vh; padding: 12px 12px 28px; max-width: 720px; margin: 0 auto; }
+.home { min-height: 100vh; padding: 10px 10px 28px; max-width: 760px; margin: 0 auto; }
 .home-topbar { display: flex; align-items: center; justify-content: space-between; }
-.hb-btn {
-  display: inline-flex; align-items: center; gap: 5px; border: none; cursor: pointer;
-  background: var(--app-glass); color: var(--app-ink); border-radius: 999px; padding: 7px 14px;
-  font-size: 13px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--app-border);
+.hb-pill {
+  display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+  background: var(--app-glass); color: var(--app-ink); border-radius: 999px; padding: 5px 11px;
+  font-size: 12px; border: 1px solid var(--app-border); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
 }
-.hb-btn .van-icon { font-size: 16px; }
-.hb-right { display: flex; gap: 8px; }
-.hb-icon {
-  width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--app-border); cursor: pointer;
+.hb-pill .van-icon { font-size: 14px; }
+.hb-right { display: flex; align-items: center; gap: 6px; }
+.hb-ico {
+  width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--app-border); cursor: pointer;
   background: var(--app-glass); color: var(--app-ink); display: flex; align-items: center; justify-content: center;
-  font-size: 20px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  font-size: 16px; padding: 0; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
 }
+.hb-glyph { font-size: 15px; line-height: 1; }
+.hb-lang { font-weight: 700; letter-spacing: -1px; }
+.hb-lang small { font-size: 10px; margin-left: 1px; }
 .home-hero { text-align: center; margin: 26px 0 8px; }
 .hh-title { font-size: 30px; font-weight: 800; letter-spacing: 3px; color: var(--app-ink); }
 .hh-sub { font-size: 13px; color: var(--app-ink-60); margin-top: 6px; }

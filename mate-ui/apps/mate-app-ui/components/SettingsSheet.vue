@@ -9,12 +9,6 @@
     <div class="st-body">
       <div class="st-title">设置</div>
       <van-cell-group inset class="st-group">
-        <van-cell title="暗黑模式" label="全局生效, 跨刷新保持">
-          <template #right-icon>
-            <van-switch :model-value="isDark" size="22px" @update:model-value="(v: boolean) => setDark(v)" />
-          </template>
-        </van-cell>
-        <van-cell title="语言" is-link value="简体中文" @click="soon" />
         <van-cell title="主题色" is-link value="经典蓝" @click="soon" />
         <van-cell title="清除本地个性化" is-link @click="clearLocal" />
       </van-cell-group>
@@ -27,8 +21,6 @@ import { showToast } from 'vant'
 
 defineProps<{ show: boolean }>()
 const emit = defineEmits<{ (e: 'update:show', v: boolean): void }>()
-
-const { isDark, setDark } = useTheme()
 
 function soon() {
   showToast('该选项即将开放, 敬请期待')
