@@ -86,13 +86,16 @@ public class ProductService {
                 .name(cmd.name())
                 .subtitle(cmd.subtitle())
                 .type(cmd.type() == null ? 2 : cmd.type())
+                .category(cmd.category())
                 .price(cmd.price())
                 .originalPrice(cmd.originalPrice())
                 .durationDays(cmd.durationDays() == null ? 0 : cmd.durationDays())
                 .pointsGift(cmd.pointsGift() == null ? 0 : cmd.pointsGift())
                 .tag(cmd.tag())
                 .benefits(cmd.benefits())
-                .coverUrl(cmd.coverUrl())
+                .images(cmd.images())
+                .coverUrl(resolveCover(cmd.coverUrl(), cmd.images()))
+                .videoUrl(cmd.videoUrl())
                 .detail(cmd.detail())
                 .status(cmd.status() == null ? 1 : cmd.status())
                 .sort(cmd.sort() == null ? 0 : cmd.sort())
@@ -100,18 +103,37 @@ public class ProductService {
                 .build();
     }
 
-    /** 商品新增/编辑命令(benefits 为 JSON 数组字符串)。 */
+    /** 封面缺省兼容: 未显式传 coverUrl 时取轮播图首图。 */
+    private static String resolveCover(String coverUrl, String images) {
+        if (coverUrl != null && !coverUrl.isBlank()) {
+            return coverUrl;
+        }
+        if (images == null) {
+            return null;
+        }
+        int a = images.indexOf('"');
+        if (a < 0) {
+            return null;
+        }
+        int b = images.indexOf('"', a + 1);
+        return b > a ? images.substring(a + 1, b) : null;
+    }
+
+    /** 商品新增/编辑命令(benefits/images 为 JSON 数组字符串)。 */
     public record ProductCommand(
             String name,
             String subtitle,
             Integer type,
+            String category,
             BigDecimal price,
             BigDecimal originalPrice,
             Integer durationDays,
             Integer pointsGift,
             String tag,
             String benefits,
+            String images,
             String coverUrl,
+            String videoUrl,
             String detail,
             Integer status,
             Integer sort,

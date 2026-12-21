@@ -14,14 +14,16 @@ export type {
   ShopOrder, ShopOrderItem, ShopOrderCreateCommand, ShopOrderItemCommand,
   ShopOrderResult, ShopCheckoutCoupon,
   ShopProductType, ShopSaleStatus, ShopOrderStatus, ShopCouponStatus,
+  ShopCouponScope, ShopCouponUserScope,
 } from '../../types/shop'
 
 type Q = Record<string, any>
 
 // ── C 端商品 /shop/products (免登录浏览) ──────────────────────────────────────
 export const shopProductApi = {
-  /** 上架列表, type 可选(1=会员套餐)。 */
-  list: (type?: number) => client.get<any, Result<ShopProduct[]>>('/shop/products', { params: { type } }),
+  /** 上架列表, type/category 可选(1=会员套餐)。 */
+  list: (type?: number, category?: string) =>
+    client.get<any, Result<ShopProduct[]>>('/shop/products', { params: { type, category } }),
   detail: (id: string) => client.get<any, Result<ShopProduct>>(`/shop/products/${id}`),
 }
 
@@ -78,6 +80,8 @@ export const shopAdminApi = {
   changeProductStatus: (id: string, status: number) =>
     client.put<any, Result<void>>(`/shop/admin/products/${id}/status`, null, { params: { status } }),
   deleteProduct: (id: string) => client.delete<any, Result<void>>(`/shop/admin/products/${id}`),
+  /** 已使用品类去重列表(商品表单候选/券 scope=2 选择器)。 */
+  listCategories: () => client.get<any, Result<string[]>>('/shop/admin/products/categories'),
 
   // 优惠券
   listCoupons: (keyword?: string) => client.get<any, Result<ShopCouponTemplate[]>>('/shop/admin/coupons', { params: { keyword } }),

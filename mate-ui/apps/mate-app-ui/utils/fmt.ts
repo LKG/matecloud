@@ -11,6 +11,18 @@ export function parseBenefits(json?: string): string[] {
   }
 }
 
+/** 轮播图 JSON 字符串 → URL 数组(兼容单封面回退) */
+export function parseImages(images?: string, coverUrl?: string): string[] {
+  const arr = parseBenefits(images).filter((u) => u.startsWith('http') || u.startsWith('/'))
+  if (arr.length) return arr
+  return coverUrl ? [coverUrl] : []
+}
+
+/** 券适用人群角标文案(0/空=同享不展示) */
+export function userScopeText(userScope?: number): string {
+  return userScope === 1 ? '新人专享' : userScope === 2 ? '老友专享' : ''
+}
+
 /** LocalDateTime 字符串 → 'MM-DD HH:mm' / 'YYYY-MM-DD' */
 export function fmtDate(v?: string, withTime = true): string {
   if (!v) return '-'

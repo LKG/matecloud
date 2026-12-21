@@ -14,7 +14,11 @@
               <span class="coupon-cond">{{ c.minAmount ? `满${c.minAmount}可用` : '无门槛' }}</span>
             </div>
             <div class="coupon-mid">
-              <div class="coupon-name">{{ c.name }}<span v-if="c.tag" class="pkg-days" style="margin-left:6px">{{ c.tag }}</span></div>
+              <div class="coupon-name">
+                {{ c.name }}
+                <span v-if="c.tag" class="pkg-days" style="margin-left:6px">{{ c.tag }}</span>
+                <van-tag v-if="userScopeText(c.userScope)" round color="#fff7e6" style="color:#fa8c16; margin-left:6px; padding:1px 7px">{{ userScopeText(c.userScope) }}</van-tag>
+              </div>
               <div class="coupon-desc">{{ c.descText || timeText(c) }}</div>
               <div class="coupon-expire">{{ timeText(c) }}</div>
             </div>
@@ -24,7 +28,7 @@
                 :disabled="!c.canReceive"
                 :loading="receiving === c.id"
                 @click="receive(c)"
-              >{{ c.canReceive ? '领取' : `已领 ${c.receivedByMe}` }}</van-button>
+              >{{ c.canReceive ? '领取' : (c.receivedByMe ? `已领 ${c.receivedByMe}` : '暂不可领') }}</van-button>
             </div>
           </div>
         </template>
@@ -74,7 +78,7 @@
 import { ref } from 'vue'
 import { showToast } from 'vant'
 import type { ShopCouponCenterItem, ShopMemberCoupon } from '@matecloud/core'
-import { couponAmountText, fmtDate } from '~/utils/fmt'
+import { couponAmountText, fmtDate, userScopeText } from '~/utils/fmt'
 
 definePageMeta({ middleware: ['member-auth'] })
 useSeoMeta({ title: '优惠券 | 公文库', robots: 'noindex' })

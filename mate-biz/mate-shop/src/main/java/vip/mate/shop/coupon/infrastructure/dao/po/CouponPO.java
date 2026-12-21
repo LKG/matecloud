@@ -52,14 +52,16 @@ public class CouponPO {
     private Integer perLimit;
     /** 0=通用可领 1=注册赠 3=仅后台发放 */
     private Integer receiveType;
+    /** 0=新老同享 1=仅新用户 2=仅老用户(口径: 有无已支付订单) */
+    private Integer userScope;
     /** 1=领取后相对天数 2=固定起止 */
     private Integer timeType;
     private Integer days;
     private LocalDateTime startAt;
     private LocalDateTime endAt;
-    /** 0=全场 1=指定商品 */
+    /** 0=全场 1=指定商品 2=指定品类 */
     private Integer scope;
-    /** JSON 数组字符串(商品ID) */
+    /** JSON 数组字符串(scope=1 商品ID / scope=2 品类) */
     private String scopeValues;
     /** 1=启用 2=停用 */
     private Integer status;

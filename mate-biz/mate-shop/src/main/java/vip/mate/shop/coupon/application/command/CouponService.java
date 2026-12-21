@@ -153,6 +153,7 @@ public class CouponService {
         po.setTotalCount(cmd.totalCount() == null ? 0 : cmd.totalCount());
         po.setPerLimit(cmd.perLimit() == null ? 1 : cmd.perLimit());
         po.setReceiveType(cmd.receiveType() == null ? 0 : cmd.receiveType());
+        po.setUserScope(cmd.userScope() == null ? 0 : cmd.userScope());
         po.setTimeType(cmd.timeType() == null ? 1 : cmd.timeType());
         po.setDays(cmd.days());
         po.setStartAt(cmd.startAt());
@@ -174,6 +175,7 @@ public class CouponService {
             Integer totalCount,
             Integer perLimit,
             Integer receiveType,
+            Integer userScope,
             Integer timeType,
             Integer days,
             LocalDateTime startAt,

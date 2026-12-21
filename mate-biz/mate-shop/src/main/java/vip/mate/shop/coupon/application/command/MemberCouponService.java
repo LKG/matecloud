@@ -26,6 +26,7 @@ import vip.mate.shop.coupon.domain.adapter.repository.ICouponRepository;
 import vip.mate.shop.coupon.domain.adapter.repository.IMemberCouponRepository;
 import vip.mate.shop.coupon.infrastructure.dao.po.CouponPO;
 import vip.mate.shop.coupon.infrastructure.dao.po.MemberCouponPO;
+import vip.mate.shop.order.domain.adapter.repository.IOrderRepository;
 import vip.mate.shop.types.exception.ShopErrorCode;
 
 import java.math.BigDecimal;
@@ -41,17 +42,20 @@ public class MemberCouponService {
 
     private final ICouponRepository couponRepository;
     private final IMemberCouponRepository memberCouponRepository;
+    private final IOrderRepository orderRepository;
     private final ObjectMapper objectMapper;
 
-    /** 领券中心: 可领模板 + 当前会员已领数。 */
+    /** 领券中心: 可领模板 + 当前会员已领数(user_scope 参与 canReceive 判定)。 */
     public List<CenterView> center(String memberId) {
+        boolean hasPaid = orderRepository.existsPaidOrder(memberId);
         return couponRepository.listReceivable().stream().map(t -> {
             long got = couponRepository.countReceived(t.getId(), memberId);
-            boolean canReceive = t.getPerLimit() == null || t.getPerLimit() == 0 || got < t.getPerLimit();
+            boolean canReceive = (t.getPerLimit() == null || t.getPerLimit() == 0 || got < t.getPerLimit())
+                    && userScopeMatched(t.getUserScope(), hasPaid);
             return new CenterView(t.getId(), t.getName(), t.getTag(), t.getDescText(),
                     t.getCouponType(), t.getDiscount(), t.getMinAmount(), t.getMaxDiscount(),
                     t.getTimeType(), t.getDays(), t.getStartAt(), t.getEndAt(),
-                    got, canReceive);
+                    t.getUserScope(), got, canReceive);
         }).toList();
     }
 
@@ -77,6 +81,11 @@ public class MemberCouponService {
                     ? ShopErrorCode.COUPON_ALREADY_RECEIVED
                     : ShopErrorCode.COUPON_LIMIT_REACHED);
         }
+        // 新老用户口径: 有无已支付/已完成订单; 仅领取时拦截, 下单不复检, 后台定向发放不拦截
+        if (!userScopeMatched(tpl.getUserScope(), orderRepository.existsPaidOrder(memberId))) {
+            throw new BizException(ShopErrorCode.COUPON_USER_SCOPE_ONLY.getCode(),
+                    Integer.valueOf(1).equals(tpl.getUserScope()) ? "该券仅限新用户领取" : "该券仅限老用户领取");
+        }
         if (couponRepository.increaseReceived(couponId) == 0) {
             throw new BizException(ShopErrorCode.COUPON_SOLD_OUT);
         }
@@ -99,9 +108,10 @@ public class MemberCouponService {
      * 下单校验并计算抵扣金额(不核销, 支付时 markUsed)。
      *
      * @param productIds 本单商品ID(判定指定商品券适用范围)
+     * @param categories 本单商品品类(判定指定品类券适用范围)
      */
     public BigDecimal assertUsable(String memberId, String memberCouponId,
-                                  BigDecimal totalAmount, List<String> productIds) {
+                                  BigDecimal totalAmount, List<String> productIds, List<String> categories) {
         MemberCouponPO mc = memberCouponRepository.findById(memberCouponId);
         if (mc == null || !mc.getMemberId().equals(memberId)) {
             throw new BizException(ShopErrorCode.MEMBER_COUPON_NOT_FOUND);
@@ -113,18 +123,19 @@ public class MemberCouponService {
         if (mc.getMinAmount() != null && totalAmount.compareTo(mc.getMinAmount()) < 0) {
             throw new BizException(ShopErrorCode.MEMBER_COUPON_BELOW_MIN);
         }
-        if (!scopeMatched(mc, productIds)) {
+        if (!scopeMatched(mc, productIds, categories)) {
             throw new BizException(ShopErrorCode.MEMBER_COUPON_NOT_USABLE.getCode(), "该券不适用于本单商品");
         }
         return calcDiscount(mc, totalAmount);
     }
 
     /** 券在本单是否可用 + 预计抵扣(结算页候选列表用, 不抛异常; null=不可用)。 */
-    public BigDecimal trialDiscount(MemberCouponPO mc, BigDecimal totalAmount, List<String> productIds) {
+    public BigDecimal trialDiscount(MemberCouponPO mc, BigDecimal totalAmount,
+                                    List<String> productIds, List<String> categories) {
         boolean ok = Integer.valueOf(1).equals(mc.getStatus())
                 && mc.getExpireAt().isAfter(LocalDateTime.now())
                 && (mc.getMinAmount() == null || totalAmount.compareTo(mc.getMinAmount()) >= 0)
-                && scopeMatched(mc, productIds);
+                && scopeMatched(mc, productIds, categories);
         return ok ? calcDiscount(mc, totalAmount) : null;
     }
 
@@ -154,13 +165,25 @@ public class MemberCouponService {
         return d.min(totalAmount).max(BigDecimal.ZERO);
     }
 
-    /** scope=0 全场可用; scope=1 需本单命中任一范围商品。 */
-    private boolean scopeMatched(MemberCouponPO mc, List<String> productIds) {
-        if (!Integer.valueOf(1).equals(mc.getScope())) {
+    /** scope=0 全场; scope=1 本单命中任一范围商品; scope=2 本单命中任一范围品类。 */
+    private boolean scopeMatched(MemberCouponPO mc, List<String> productIds, List<String> categories) {
+        if (!Integer.valueOf(1).equals(mc.getScope()) && !Integer.valueOf(2).equals(mc.getScope())) {
             return true;
         }
-        List<String> scopeIds = parseIds(mc.getScopeValues());
-        return scopeIds.stream().anyMatch(productIds::contains);
+        List<String> vals = parseIds(mc.getScopeValues());
+        List<String> target = Integer.valueOf(2).equals(mc.getScope()) ? categories : productIds;
+        return vals.stream().anyMatch(target::contains);
+    }
+
+    /** user_scope: 0/null 同享; 1 仅新用户(无已支付订单); 2 仅老用户(有)。 */
+    private static boolean userScopeMatched(Integer userScope, boolean hasPaid) {
+        if (Integer.valueOf(1).equals(userScope)) {
+            return !hasPaid;
+        }
+        if (Integer.valueOf(2).equals(userScope)) {
+            return hasPaid;
+        }
+        return true;
     }
 
     private List<String> parseIds(String json) {
@@ -190,6 +213,7 @@ public class MemberCouponService {
             Integer days,
             LocalDateTime startAt,
             LocalDateTime endAt,
+            Integer userScope,
             long receivedByMe,
             boolean canReceive) {
     }

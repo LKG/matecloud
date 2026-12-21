@@ -25,6 +25,8 @@ import vip.mate.shop.order.application.command.OrderService;
 import vip.mate.shop.order.domain.adapter.repository.IOrderRepository;
 import vip.mate.shop.order.domain.model.aggregate.OrderAggregate;
 import vip.mate.shop.order.domain.model.entity.OrderItem;
+import vip.mate.shop.product.domain.adapter.repository.IProductRepository;
+import vip.mate.shop.product.domain.model.entity.Product;
 import vip.mate.shop.types.exception.ShopErrorCode;
 
 import java.math.BigDecimal;
@@ -38,6 +40,7 @@ import java.util.List;
 public class OrderQueryService {
 
     private final IOrderRepository orderRepository;
+    private final IProductRepository productRepository;
     private final MemberCouponService memberCouponService;
     private final OrderService orderService;
 
@@ -76,12 +79,14 @@ public class OrderQueryService {
         return OrderView.of(aggregate, false);
     }
 
-    /** 结算页: 当前券包对整单的可用性试算(discount=null 表示不可用)。 */
+    /** 结算页: 当前券包对整单的可用性试算(discount=null 表示不可用; 品类后端自行解析)。 */
     public List<CheckoutCoupon> checkoutCoupons(String memberId, BigDecimal totalAmount, List<String> productIds) {
+        List<String> categories = productRepository.findByIds(productIds).stream()
+                .map(Product::getCategory).filter(c -> c != null && !c.isBlank()).distinct().toList();
         return memberCouponService.mine(memberId, 1).stream()
                 .map(mc -> new CheckoutCoupon(mc.getId(), mc.getCode(), mc.getName(),
                         mc.getCouponType(), mc.getDiscount(), mc.getMinAmount(), mc.getMaxDiscount(),
-                        mc.getExpireAt(), memberCouponService.trialDiscount(mc, totalAmount, productIds)))
+                        mc.getExpireAt(), memberCouponService.trialDiscount(mc, totalAmount, productIds, categories)))
                 .toList();
     }
 

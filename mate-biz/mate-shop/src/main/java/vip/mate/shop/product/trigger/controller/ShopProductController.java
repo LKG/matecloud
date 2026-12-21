@@ -40,10 +40,11 @@ public class ShopProductController {
 
     private final ProductQueryService productQueryService;
 
-    /** 上架列表, type 可选(1=会员套餐)。 */
+    /** 上架列表, type/category 可选(1=会员套餐)。 */
     @GetMapping
-    public Result<List<Product>> list(@RequestParam(required = false) Integer type) {
-        return Result.ok(productQueryService.listOnSale(type));
+    public Result<List<Product>> list(@RequestParam(required = false) Integer type,
+                                      @RequestParam(required = false) String category) {
+        return Result.ok(productQueryService.listOnSale(type, category));
     }
 
     @GetMapping("/{id}")

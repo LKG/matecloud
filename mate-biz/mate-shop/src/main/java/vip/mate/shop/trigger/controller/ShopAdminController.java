@@ -68,9 +68,17 @@ public class ShopAdminController {
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Integer type,
             @RequestParam(required = false) Integer status,
+            @RequestParam(required = false) String category,
             @RequestParam(defaultValue = "1") int pageNum,
             @RequestParam(defaultValue = "20") int pageSize) {
-        return Result.ok(productQueryService.page(keyword, type, status, pageNum, pageSize));
+        return Result.ok(productQueryService.page(keyword, type, status, category, pageNum, pageSize));
+    }
+
+    /** 已使用品类去重列表(商品表单候选/券 scope=2 选择器)。 */
+    @GetMapping("/products/categories")
+    @SaCheckPermission("shop:product:list")
+    public Result<List<String>> listCategories() {
+        return Result.ok(productQueryService.listCategories());
     }
 
     @PostMapping("/products")

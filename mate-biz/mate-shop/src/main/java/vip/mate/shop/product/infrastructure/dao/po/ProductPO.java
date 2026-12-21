@@ -41,6 +41,8 @@ public class ProductPO {
     private String subtitle;
     /** 1=会员套餐 2=虚拟商品 3=实物商品 */
     private Integer type;
+    /** 业务品类(券 scope=2 按此匹配) */
+    private String category;
     private BigDecimal price;
     private BigDecimal originalPrice;
     private Integer durationDays;
@@ -48,7 +50,11 @@ public class ProductPO {
     private String tag;
     /** JSON 数组字符串 */
     private String benefits;
+    /** 轮播图 JSON 数组字符串 */
+    private String images;
     private String coverUrl;
+    /** 主视频URL */
+    private String videoUrl;
     private String detail;
     private Integer status;
     private Integer sort;

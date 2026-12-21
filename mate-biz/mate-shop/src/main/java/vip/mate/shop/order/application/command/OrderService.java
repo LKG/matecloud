@@ -104,12 +104,14 @@ public class OrderService {
                     p.getPointsGift() == null ? 0 : p.getPointsGift() * (long) qty));
         }
         List<String> productIds = orderItems.stream().map(OrderItem::getProductId).toList();
+        List<String> categories = products.values().stream()
+                .map(Product::getCategory).filter(c -> c != null && !c.isBlank()).distinct().toList();
 
         BigDecimal discount = memberCouponId == null || memberCouponId.isBlank()
                 ? BigDecimal.ZERO
                 : memberCouponService.assertUsable(memberId, memberCouponId,
                 orderItems.stream().map(OrderItem::getSubtotal).reduce(BigDecimal.ZERO, BigDecimal::add),
-                productIds);
+                productIds, categories);
 
         OrderAggregate aggregate = OrderAggregate.create(memberId,
                 memberVipPort.memberName(memberId), orderItems,

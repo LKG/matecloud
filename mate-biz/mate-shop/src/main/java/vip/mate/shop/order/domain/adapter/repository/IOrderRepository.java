@@ -36,4 +36,7 @@ public interface IOrderRepository {
 
     /** 后台列表(orderNo/memberName 模糊, status null=全部)。 */
     List<OrderAggregate> listForAdmin(String keyword, Integer status);
+
+    /** 会员是否存在已支付/已完成订单(新老用户口径, 券 user_scope 领取校验用)。 */
+    boolean existsPaidOrder(String memberId);
 }

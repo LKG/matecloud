@@ -52,6 +52,7 @@ public enum ShopErrorCode implements ErrorCode {
     MEMBER_COUPON_NOT_FOUND("SHPB015", "优惠券不存在或不属于当前会员"),
     MEMBER_COUPON_NOT_USABLE("SHPB016", "优惠券已使用或已过期"),
     MEMBER_COUPON_BELOW_MIN("SHPB017", "订单金额未达到优惠券使用门槛"),
+    COUPON_USER_SCOPE_ONLY("SHPB018", "该券仅限指定用户群体领取"),
 
     // ---- 订单 ----
     ORDER_NOT_FOUND("SHPB020", "订单不存在"),

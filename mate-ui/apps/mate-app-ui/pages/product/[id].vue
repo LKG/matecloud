@@ -5,10 +5,20 @@
     <van-loading v-if="pending" class="load-center" />
     <template v-else-if="product">
       <div class="card pd-card">
-        <img v-if="product.coverUrl" :src="product.coverUrl" class="pd-cover" alt="" />
+        <!-- 多图轮播(后端 images, 兼容旧单封面) -->
+        <van-swipe v-if="gallery.length" :loop="gallery.length > 1" :indicator="gallery.length > 1 ? 'dots' : false" class="pd-swipe" lazy-render>
+          <van-swipe-item v-for="src in gallery" :key="src">
+            <img :src="src" class="pd-cover" alt="" />
+          </van-swipe-item>
+        </van-swipe>
+        <!-- 主视频 -->
+        <video v-if="product.videoUrl" :src="product.videoUrl" controls preload="none" class="pd-video" />
         <span v-if="product.tag" class="pkg-tag">{{ product.tag }}</span>
         <h1 class="pd-name">{{ product.name }}</h1>
-        <div class="pd-sub">{{ product.subtitle }}</div>
+        <div class="pd-sub-row">
+          <div class="pd-sub">{{ product.subtitle }}</div>
+          <van-tag v-if="product.category" round color="#eef4ff" style="color:#1677ff; padding:2px 8px; flex-shrink:0">{{ product.category }}</van-tag>
+        </div>
         <div class="pkg-price-row">
           <span class="pkg-price"><small>¥</small>{{ product.price }}</span>
           <s v-if="product.originalPrice" class="pkg-origin">¥{{ product.originalPrice }}</s>
@@ -40,9 +50,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { showConfirmDialog, showToast } from 'vant'
-import { parseBenefits } from '~/utils/fmt'
+import { parseBenefits, parseImages } from '~/utils/fmt'
 
 // SEO: SSR 渲染商品名/描述/结构化标题
 const route = useRoute()
@@ -52,12 +62,14 @@ const id = String(route.params.id)
 
 const { data: product, pending } = await useAsyncData(`shop-product-${id}`, () => api.product(id).catch(() => null))
 
+const gallery = computed(() => parseImages(product.value?.images, product.value?.coverUrl))
+
 useSeoMeta({
   title: () => product.value ? `${product.value.name} - 公文库会员商城` : '商品详情 | 公文库',
   description: () => product.value ? (product.value.subtitle || product.value.name) : '公文库会员商城商品',
   ogTitle: () => product.value?.name || '商品详情',
   ogDescription: () => product.value?.subtitle || '',
-  ogImage: () => product.value?.coverUrl || undefined,
+  ogImage: () => gallery.value[0] || undefined,
 })
 
 const adding = ref(false)
@@ -95,7 +107,10 @@ async function buyNow() {
 <style scoped>
 .load-center { display: flex; justify-content: center; padding: 40px 0; }
 .pd-card { position: relative; overflow: hidden; }
-.pd-cover { width: 100%; border-radius: 8px; margin-bottom: 10px; }
+.pd-swipe { border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
+.pd-cover { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.pd-video { width: 100%; border-radius: 8px; margin-bottom: 10px; background: #000; display: block; }
+.pd-sub-row { display: flex; align-items: center; gap: 8px; }
 .pd-name { font-size: 19px; color: rgba(0,0,0,0.88); margin: 0 0 4px; }
 .pd-sub { font-size: 13px; color: rgba(0,0,0,0.6); }
 .pd-sales { margin-left: auto; font-size: 12px; color: rgba(0,0,0,0.4); }

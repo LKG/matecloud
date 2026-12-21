@@ -35,6 +35,8 @@ public class Product {
     private String subtitle;
     /** 1=会员套餐 2=虚拟商品 3=实物商品(预留) */
     private Integer type;
+    /** 业务品类(券 scope=2 按此匹配), 如 素材/课程/周边 */
+    private String category;
     private BigDecimal price;
     /** 划线价 */
     private BigDecimal originalPrice;
@@ -45,7 +47,11 @@ public class Product {
     private String tag;
     /** 权益标签 JSON 字符串, 如 ["享文档+AI权益"] */
     private String benefits;
+    /** 轮播图 JSON 数组字符串, 如 ["a.jpg","b.jpg"] */
+    private String images;
     private String coverUrl;
+    /** 主视频URL(可选) */
+    private String videoUrl;
     private String detail;
     /** 1上架/2下架 */
     private Integer status;

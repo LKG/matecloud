@@ -78,7 +78,7 @@ export function useApi() {
     reminderDelete: (id: string) => call<void>(`/calendar/reminder/${id}`, { method: 'DELETE' }),
 
     // ---- 商城商品(公开, SSR 可取) ----
-    products: (type?: number) => call<ShopProduct[]>('/shop/products', { query: type ? { type } : {} }),
+    products: (type?: number, category?: string) => call<ShopProduct[]>('/shop/products', { query: { ...(type ? { type } : {}), ...(category ? { category } : {}) } }),
     product: (id: string) => call<ShopProduct>(`/shop/products/${id}`),
 
     // ---- 购物车 ----

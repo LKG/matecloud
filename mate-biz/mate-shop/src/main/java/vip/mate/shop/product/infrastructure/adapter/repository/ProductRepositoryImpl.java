@@ -66,13 +66,23 @@ public class ProductRepositoryImpl implements IProductRepository {
     }
 
     @Override
-    public List<Product> listOnSale(Integer type) {
+    public List<Product> listOnSale(Integer type, String category) {
         return productDao.selectList(new LambdaQueryWrapper<ProductPO>()
                         .eq(ProductPO::getStatus, 1)
                         .eq(type != null, ProductPO::getType, type)
+                        .eq(category != null && !category.isBlank(), ProductPO::getCategory, category)
                         .orderByAsc(ProductPO::getSort)
                         .orderByDesc(ProductPO::getCreatedAt))
                 .stream().map(ProductAssembler::toEntity).toList();
+    }
+
+    @Override
+    public List<String> listCategories() {
+        return productDao.selectList(new LambdaQueryWrapper<ProductPO>()
+                        .select(ProductPO::getCategory)
+                        .isNotNull(ProductPO::getCategory)
+                        .groupBy(ProductPO::getCategory))
+                .stream().map(ProductPO::getCategory).filter(c -> c != null && !c.isBlank()).toList();
     }
 
     @Override
@@ -83,11 +93,12 @@ public class ProductRepositoryImpl implements IProductRepository {
     }
 
     @Override
-    public PageResult<Product> page(String keyword, Integer type, Integer status, int pageNum, int pageSize) {
+    public PageResult<Product> page(String keyword, Integer type, Integer status, String category, int pageNum, int pageSize) {
         LambdaQueryWrapper<ProductPO> wrapper = new LambdaQueryWrapper<>();
         wrapper.like(keyword != null && !keyword.isBlank(), ProductPO::getName, keyword)
                 .eq(type != null, ProductPO::getType, type)
                 .eq(status != null, ProductPO::getStatus, status)
+                .eq(category != null && !category.isBlank(), ProductPO::getCategory, category)
                 .orderByAsc(ProductPO::getSort)
                 .orderByDesc(ProductPO::getCreatedAt);
         Page<ProductPO> result = productDao.selectPage(new Page<>(pageNum, pageSize), wrapper);

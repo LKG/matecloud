@@ -33,11 +33,14 @@ public interface IProductRepository {
 
     List<Product> findByIds(List<String> ids);
 
-    List<Product> listOnSale(Integer type);
+    List<Product> listOnSale(Integer type, String category);
+
+    /** 已使用品类去重列表(后台品类下拉/券 scope=2 候选)。 */
+    List<String> listCategories();
 
     boolean existsByName(String name, String excludeId);
 
-    PageResult<Product> page(String keyword, Integer type, Integer status, int pageNum, int pageSize);
+    PageResult<Product> page(String keyword, Integer type, Integer status, String category, int pageNum, int pageSize);
 
     /** 支付成功后销量累加(按明细行)。 */
     void increaseSales(String productId, int quantity);

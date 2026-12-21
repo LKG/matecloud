@@ -30,9 +30,14 @@ public class ProductQueryService {
 
     private final IProductRepository productRepository;
 
-    /** C 端: 上架商品列表, type 可选(1=会员套餐)。 */
-    public List<Product> listOnSale(Integer type) {
-        return productRepository.listOnSale(type);
+    /** C 端: 上架商品列表, type/category 可选(1=会员套餐)。 */
+    public List<Product> listOnSale(Integer type, String category) {
+        return productRepository.listOnSale(type, category);
+    }
+
+    /** 已使用品类去重列表(后台下拉/券品类范围候选)。 */
+    public List<String> listCategories() {
+        return productRepository.listCategories();
     }
 
     /** C 端: 仅返回上架详情。 */
@@ -45,7 +50,7 @@ public class ProductQueryService {
         return productRepository.findById(id);
     }
 
-    public PageResult<Product> page(String keyword, Integer type, Integer status, int pageNum, int pageSize) {
-        return productRepository.page(keyword, type, status, pageNum, pageSize);
+    public PageResult<Product> page(String keyword, Integer type, Integer status, String category, int pageNum, int pageSize) {
+        return productRepository.page(keyword, type, status, category, pageNum, pageSize);
     }
 }

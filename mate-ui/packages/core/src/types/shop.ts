@@ -13,12 +13,20 @@ export type ShopOrderStatus = 0 | 1 | 2 | 3
 /** 券实例状态: 1未用/2已用/3过期 */
 export type ShopCouponStatus = 1 | 2 | 3
 
+/** 优惠券使用范围: 0=全场 1=指定商品 2=指定品类 */
+export type ShopCouponScope = 0 | 1 | 2
+
+/** 券适用用户群体: 0=新老同享 1=仅新用户 2=仅老用户(口径: 有无已支付订单) */
+export type ShopCouponUserScope = 0 | 1 | 2
+
 /** 商城商品(mate_shop_product), type=1 为会员套餐 */
 export interface ShopProduct {
   id: string
   name: string
   subtitle?: string
   type: ShopProductType
+  /** 业务品类(券 scope=2 按此匹配), 如 素材/课程/周边 */
+  category?: string
   price: number
   originalPrice?: number
   /** 会员天数(type=1 支付成功后开通 VIP 的天数) */
@@ -28,7 +36,11 @@ export interface ShopProduct {
   tag?: string
   /** 权益标签 JSON 字符串, 如 ["享文档+AI权益"] */
   benefits?: string
+  /** 轮播图 JSON 数组字符串, 如 ["a.jpg","b.jpg"] */
+  images?: string
   coverUrl?: string
+  /** 主视频URL(可选) */
+  videoUrl?: string
   detail?: string
   status: ShopSaleStatus
   sort?: number
@@ -43,6 +55,7 @@ export interface ShopProductCommand {
   name: string
   subtitle?: string
   type: ShopProductType
+  category?: string
   price: number
   originalPrice?: number
   durationDays?: number
@@ -50,7 +63,10 @@ export interface ShopProductCommand {
   tag?: string
   /** 权益标签 JSON 字符串(前端序列化后整体提交) */
   benefits?: string
+  /** 轮播图 JSON 数组字符串(coverUrl 为空时后端自动取首图) */
+  images?: string
   coverUrl?: string
+  videoUrl?: string
   detail?: string
   status?: ShopSaleStatus
   sort?: number
@@ -79,10 +95,12 @@ export interface ShopCouponTemplate {
   days?: number
   startAt?: string
   endAt?: string
-  /** 0全场 1指定商品 */
-  scope?: 0 | 1
-  /** 指定商品ID JSON 字符串 */
+  /** 0全场 1指定商品 2指定品类 */
+  scope?: ShopCouponScope
+  /** 范围值 JSON 字符串(scope=1 商品ID数组 / scope=2 品类数组) */
   scopeValues?: string
+  /** 0=新老同享 1=仅新用户 2=仅老用户 */
+  userScope?: ShopCouponUserScope
   status: ShopSaleStatus
   createdAt?: string
   updatedAt?: string
@@ -104,8 +122,9 @@ export interface ShopCouponCommand {
   days?: number
   startAt?: string
   endAt?: string
-  scope?: 0 | 1
+  scope?: ShopCouponScope
   scopeValues?: string
+  userScope?: ShopCouponUserScope
   status?: ShopSaleStatus
 }
 
@@ -123,6 +142,8 @@ export interface ShopCouponCenterItem {
   days?: number
   startAt?: string
   endAt?: string
+  /** 0=新老同享 1=仅新用户 2=仅老用户(后端领取时校验, 影响 canReceive) */
+  userScope?: ShopCouponUserScope
   receivedByMe: number
   canReceive: boolean
 }
@@ -137,7 +158,7 @@ export interface ShopMemberCoupon {
   discount: number
   minAmount?: number
   maxDiscount?: number
-  scope?: 0 | 1
+  scope?: ShopCouponScope
   scopeValues?: string
   /** 1领取 2后台发放 */
   source?: 1 | 2

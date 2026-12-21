@@ -30,13 +30,16 @@ public final class ProductAssembler {
         po.setName(p.getName());
         po.setSubtitle(p.getSubtitle());
         po.setType(p.getType());
+        po.setCategory(p.getCategory());
         po.setPrice(p.getPrice());
         po.setOriginalPrice(p.getOriginalPrice());
         po.setDurationDays(p.getDurationDays());
         po.setPointsGift(p.getPointsGift());
         po.setTag(p.getTag());
         po.setBenefits(p.getBenefits());
+        po.setImages(p.getImages());
         po.setCoverUrl(p.getCoverUrl());
+        po.setVideoUrl(p.getVideoUrl());
         po.setDetail(p.getDetail());
         po.setStatus(p.getStatus());
         po.setSort(p.getSort());
@@ -51,13 +54,16 @@ public final class ProductAssembler {
                 .name(po.getName())
                 .subtitle(po.getSubtitle())
                 .type(po.getType())
+                .category(po.getCategory())
                 .price(po.getPrice())
                 .originalPrice(po.getOriginalPrice())
                 .durationDays(po.getDurationDays())
                 .pointsGift(po.getPointsGift())
                 .tag(po.getTag())
                 .benefits(po.getBenefits())
+                .images(po.getImages())
                 .coverUrl(po.getCoverUrl())
+                .videoUrl(po.getVideoUrl())
                 .detail(po.getDetail())
                 .status(po.getStatus())
                 .sort(po.getSort())

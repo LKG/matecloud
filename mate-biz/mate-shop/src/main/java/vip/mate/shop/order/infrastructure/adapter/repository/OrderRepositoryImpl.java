@@ -84,6 +84,14 @@ public class OrderRepositoryImpl implements IOrderRepository {
                 .orderByDesc(OrderPO::getCreatedAt)));
     }
 
+    @Override
+    public boolean existsPaidOrder(String memberId) {
+        // 命中 idx_order_member_status (member_id, status)
+        return orderDao.selectCount(new LambdaQueryWrapper<OrderPO>()
+                .eq(OrderPO::getMemberId, memberId)
+                .in(OrderPO::getStatus, List.of(1, 2))) > 0;
+    }
+
     /** 批量取明细, 免 N+1。 */
     private List<OrderAggregate> assemble(List<OrderPO> orders) {
         if (orders.isEmpty()) {

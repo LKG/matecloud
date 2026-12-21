@@ -35,14 +35,23 @@
     <!-- gotab 风: 月历签到卡(签到日高亮) -->
     <SignInCalendar @signed="loadMember" />
 
-    <div class="page-title">开通会员</div>
-    <div class="page-sub">选择套餐在线开通，支付后立即生效（当前为模拟支付）</div>
+    <!-- 商品类型过滤: 会员套餐 / 虚拟商品 / 实物商品 -->
+    <van-tabs v-model:active="activeType" class="shop-tabs" line-width="20px" @change="refresh()">
+      <van-tab :name="1" title="会员套餐" />
+      <van-tab :name="2" title="虚拟商品" />
+      <van-tab :name="3" title="实物商品" />
+    </van-tabs>
+    <div class="page-title">{{ sectionTitle }}</div>
+    <div class="page-sub">{{ sectionSub }}</div>
 
     <van-loading v-if="pending" class="load-center" />
     <div v-for="p in products" :key="p.id" class="card pkg-card">
       <span v-if="p.tag" class="pkg-tag">{{ p.tag }}</span>
       <div class="pkg-name">{{ p.name }}</div>
-      <div class="pkg-sub">{{ p.subtitle }}</div>
+      <div class="pkg-sub">
+        <span>{{ p.subtitle }}</span>
+        <van-tag v-if="p.category" round color="#eef4ff" style="color:#1677ff; padding:1px 7px; flex-shrink:0">{{ p.category }}</van-tag>
+      </div>
       <div class="pkg-price-row">
         <span class="pkg-price"><small>¥</small>{{ p.price }}</span>
         <s v-if="p.originalPrice" class="pkg-origin">¥{{ p.originalPrice }}</s>
@@ -54,17 +63,17 @@
       </div>
       <div class="pkg-actions">
         <van-button size="small" round plain color="#1677ff" @click="navigateTo(`/product/${p.id}`)">详情</van-button>
-        <van-button size="small" round color="#1677ff" :loading="buying === p.id" @click="quickBuy(p.id)">立即开通</van-button>
+        <van-button size="small" round color="#1677ff" :loading="buying === p.id" @click="quickBuy(p.id)">{{ p.type === 1 ? '立即开通' : '立即购买' }}</van-button>
       </div>
     </div>
-    <div v-if="!pending && !products?.length" class="empty-tip">暂无在售套餐</div>
+    <div v-if="!pending && !products?.length" class="empty-tip">暂无在售商品</div>
 
     <AppTabBar />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { showConfirmDialog, showToast } from 'vant'
 import { navigateTo } from '#app'
 import type { Member, ShopProduct } from '@matecloud/core'
@@ -73,8 +82,14 @@ import { fmtDate, parseBenefits } from '~/utils/fmt'
 // SSR 拉取公开套餐列表 → 首屏 HTML 含商品内容, 利于收录
 const api = useApi()
 const { isLoggedIn, name } = useMemberSession()
+const activeType = ref(1)
+const sectionTitle = computed(() => activeType.value === 1 ? '开通会员' : activeType.value === 2 ? '虚拟商品' : '实物商品')
+const sectionSub = computed(() => activeType.value === 1
+  ? '选择套餐在线开通，支付后立即生效（当前为模拟支付）'
+  : activeType.value === 2 ? '数字内容在线交付，支付后立即生效' : '实物周边预售，下单后客服跟进发货')
 
-const { data: products, pending } = await useAsyncData('shop-products', () => api.products(1).catch(() => [] as ShopProduct[]))
+// SSR 拉取当前类型商品列表 → 首屏 HTML 含商品内容, 利于收录
+const { data: products, pending, refresh } = await useAsyncData('shop-products', () => api.products(activeType.value).catch(() => [] as ShopProduct[]))
 
 useSeoMeta({
   title: '会员商城 - 开通会员畅享文档与 AI 权益 | 公文库',
@@ -115,6 +130,8 @@ async function quickBuy(productId: string) {
 </script>
 
 <style scoped>
+.pkg-sub { display: flex; align-items: center; gap: 8px; }
+.shop-tabs { margin: 14px 0 4px; border-radius: 10px; overflow: hidden; }
 .vip-hero { padding: 16px; }
 .vh-row { display: flex; align-items: center; gap: 12px; }
 .vh-info { flex: 1; min-width: 0; }
