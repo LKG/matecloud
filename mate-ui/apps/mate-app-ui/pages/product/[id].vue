@@ -45,7 +45,6 @@
     </template>
     <div v-else class="empty-tip">商品不存在或已下架</div>
 
-    <AppTabBar />
   </div>
 </template>
 

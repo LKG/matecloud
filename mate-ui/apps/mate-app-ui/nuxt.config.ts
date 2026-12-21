@@ -31,6 +31,14 @@ export default defineNuxtConfig({
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'theme-color', content: '#1677ff' },
       ],
+      // 防 FOUC: 首帧前按 mate_theme cookie 预设 html 暗色 class, 避免浅色闪一下再切黑。
+      script: [
+        {
+          innerHTML:
+            "(function(){try{var m=document.cookie.match(/(?:^|; )mate_theme=([^;]*)/);var d=m&&decodeURIComponent(m[1])==='dark';if(d){document.documentElement.classList.add('van-theme-dark');document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();",
+          tagPosition: 'head',
+        },
+      ],
     },
   },
 

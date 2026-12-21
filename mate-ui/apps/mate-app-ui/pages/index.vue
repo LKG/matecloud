@@ -1,144 +1,164 @@
 <template>
-  <div class="page">
-    <!-- gotab 风: 大时钟 + 农历/星期(仅客户端渲染避免 hydration 偏差) -->
-    <ClientOnly><AppClock /></ClientOnly>
+  <div class="home">
+    <!-- 选中壁纸层(仅客户端选定后渲染, 无则回退 body 渐变) -->
+    <div v-if="wallpaperUrl" class="home-wallpaper" :style="{ backgroundImage: `url(${wallpaperUrl})` }" />
 
-    <!-- 顶部会员状态卡 -->
-    <div class="card vip-hero">
-      <template v-if="isLoggedIn">
-        <div class="vh-row">
-          <van-image round width="52" height="52" :src="member?.avatar || undefined">
-            <template #error>{{ (member?.nickname || name || '会')[0] }}</template>
-          </van-image>
-          <div class="vh-info">
-            <div class="vh-name">{{ member?.nickname || name }}</div>
-            <div class="vh-sub">
-              <van-tag v-if="member?.isVip === 1" type="warning" round>VIP 至 {{ fmtDate(member?.vipExpireAt, false) }}</van-tag>
-              <van-tag v-else plain type="default" round>普通会员</van-tag>
-              <span class="vh-points">积分 {{ member?.points ?? 0 }}</span>
-            </div>
-          </div>
-        </div>
-      </template>
-      <template v-else>
-        <div class="vh-guest">
-          <div class="vh-title">公文库会员中心</div>
-          <div class="vh-desc">开通会员，畅享文档 + AI 权益</div>
-          <div class="vh-btns">
-            <van-button round color="#1677ff" size="small" @click="navigateTo('/login')">登录</van-button>
-            <van-button round plain color="#1677ff" size="small" @click="navigateTo('/register')">免费注册</van-button>
-            <van-button round plain color="#1677ff" size="small" icon="diamond-o" @click="navigateTo('/plans')">会员套餐</van-button>
-          </div>
-        </div>
-      </template>
-    </div>
-
-    <!-- gotab 风: 月历签到卡(签到日高亮) -->
-    <SignInCalendar @signed="loadMember" />
-
-    <!-- 商品类型过滤: 虚拟 / 实物(会员套餐已抽到 /plans 独立页) -->
-    <van-tabs v-model:active="activeType" class="shop-tabs" line-width="20px" @change="refresh()">
-      <van-tab :name="2" title="虚拟商品" />
-      <van-tab :name="3" title="实物商品" />
-    </van-tabs>
-    <div class="page-title">{{ sectionTitle }}</div>
-    <div class="page-sub">{{ sectionSub }}</div>
-
-    <van-loading v-if="pending" class="load-center" />
-    <div v-for="p in products" :key="p.id" class="card pkg-card">
-      <span v-if="p.tag" class="pkg-tag">{{ p.tag }}</span>
-      <div class="pkg-name">{{ p.name }}</div>
-      <div class="pkg-sub">
-        <span>{{ p.subtitle }}</span>
-        <van-tag v-if="p.category" round color="#eef4ff" style="color:#1677ff; padding:1px 7px; flex-shrink:0">{{ p.category }}</van-tag>
-      </div>
-      <div class="pkg-price-row">
-        <span class="pkg-price"><small>¥</small>{{ p.price }}</span>
-        <s v-if="p.originalPrice" class="pkg-origin">¥{{ p.originalPrice }}</s>
-        <span v-if="p.durationDays" class="pkg-days">{{ p.durationDays }} 天</span>
-        <span v-if="p.pointsGift" class="pkg-days">赠 {{ p.pointsGift }} 积分</span>
-      </div>
-      <div class="benefit-row">
-        <span v-for="b in parseBenefits(p.benefits)" :key="b" class="benefit-chip">{{ b }}</span>
-      </div>
-      <div class="pkg-actions">
-        <van-button size="small" round plain color="#1677ff" @click="navigateTo(`/product/${p.id}`)">详情</van-button>
-        <van-button size="small" round color="#1677ff" :loading="buying === p.id" @click="quickBuy(p.id)">立即购买</van-button>
+    <!-- 顶部控件: 左自定义 / 右我的 + 设置 -->
+    <div class="home-topbar">
+      <button class="hb-btn hb-left" @click="customizeOpen = true">
+        <van-icon name="apps-o" />
+        <span>自定义</span>
+      </button>
+      <div class="hb-right">
+        <button class="hb-icon" title="设置" @click="settingsOpen = true">
+          <van-icon name="setting-o" />
+        </button>
+        <button class="hb-icon" title="我的" @click="navigateTo('/user')">
+          <van-icon name="user-o" />
+        </button>
       </div>
     </div>
-    <div v-if="!pending && !products?.length" class="empty-tip">暂无在售商品</div>
 
-    <AppTabBar />
+    <!-- 品牌标题 -->
+    <div class="home-hero">
+      <div class="hh-title">公文库</div>
+      <div class="hh-sub">一站式文档 · AI · 会员服务</div>
+    </div>
+
+    <!-- 导航宫格(按分组卡片) -->
+    <div v-for="g in groups" :key="g.name" class="card nav-group">
+      <div class="ng-title">{{ g.name }}</div>
+      <div class="ng-grid">
+        <div v-for="n in g.items" :key="n.id" class="ng-cell" @click="openNav(n)">
+          <span class="ng-icon">
+            <img v-if="isImg(n.icon)" :src="n.icon!" alt="" />
+            <template v-else>{{ n.icon || '🔗' }}</template>
+          </span>
+          <span class="ng-name">{{ n.name }}</span>
+        </div>
+      </div>
+    </div>
+    <div v-if="!pending && !groups.length" class="empty-tip">首页导航尚未配置</div>
+
+    <CustomizeSheet
+      v-model:show="customizeOpen"
+      :wallpapers="wallpapers || []"
+      :navs="navs || []"
+      :current-wallpaper-id="selectedWallpaperId"
+      :hidden-nav-ids="hiddenNavIds"
+      @pick-wallpaper="pickWallpaper"
+      @toggle-nav="toggleNav"
+    />
+    <SettingsSheet v-model:show="settingsOpen" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import { showConfirmDialog, showToast } from 'vant'
+import { ref, computed, watch, onMounted } from 'vue'
 import { navigateTo } from '#app'
-import type { Member, ShopProduct } from '@matecloud/core'
-import { fmtDate, parseBenefits } from '~/utils/fmt'
+import type { CmsNav, CmsWallpaper } from '@matecloud/core'
+import CustomizeSheet from '~/components/CustomizeSheet.vue'
+import SettingsSheet from '~/components/SettingsSheet.vue'
 
-// SSR 拉取公开套餐列表 → 首屏 HTML 含商品内容, 利于收录
-const api = useApi()
-const { isLoggedIn, name } = useMemberSession()
-const activeType = ref(2)
-const sectionTitle = computed(() => activeType.value === 2 ? '虚拟商品' : '实物商品')
-const sectionSub = computed(() => activeType.value === 2 ? '数字内容在线交付，支付后立即生效' : '实物周边预售，下单后客服跟进发货')
+const API = useApi()
+const { isDark } = useTheme()
 
-// SSR 拉取当前类型商品列表 → 首屏 HTML 含商品内容, 利于收录
-const { data: products, pending, refresh } = await useAsyncData('shop-products', () => api.products(activeType.value).catch(() => [] as ShopProduct[]))
+// SSR 取公开壁纸 + 导航, 首屏即可宫格化, 利于 SEO
+const { data: wallpapers, pending } = await useAsyncData('cms-wallpapers', () => API.cmsWallpapers().catch(() => [] as CmsWallpaper[]))
+const { data: navs } = await useAsyncData('cms-navs', () => API.cmsNavs().catch(() => [] as CmsNav[]))
 
 useSeoMeta({
-  title: '会员商城 - 开通会员畅享文档与 AI 权益 | 公文库',
-  description: '公文库会员中心：在线选购会员套餐，畅享文档、AI 权益，领券下单更优惠。',
-  ogTitle: '公文库会员中心',
-  ogDescription: '在线开通会员，畅享文档 + AI 权益',
+  title: '公文库 - 文档 · AI · 会员服务',
+  description: '公文库首页：自定义壁纸与导航宫格，直达挂历、商城、会员、订单等服务。',
+  ogTitle: '公文库',
+  ogDescription: '一站式文档 · AI · 会员服务',
 })
 
-// ---- 登录态信息(会员接口需鉴权头, 统一客户端拉取) ----
-const member = ref<Member | null>(null)
-
-async function loadMember() {
-  if (!isLoggedIn.value) { member.value = null; return }
-  try { member.value = await api.memberInfo() } catch { /* 会话失效由 api 层清理 */ }
+function isImg(icon?: string | null): boolean {
+  return !!icon && /^(https?:)?\/\//.test(icon)
 }
-onMounted(loadMember)
-watch(isLoggedIn, loadMember)
 
-// ---- 模拟下单 + 支付 ----
-const buying = ref('')
-async function quickBuy(productId: string) {
-  if (!requireLogin('/')) return
-  buying.value = productId
+// ---- 本地个性化(壁纸选择 + 导航显隐), localStorage 持久化 ----
+const WP_KEY = 'mate_home_wallpaper'
+const HIDDEN_KEY = 'mate_home_hidden_navs'
+const selectedWallpaperId = ref('')
+const hiddenNavIds = ref<string[]>([])
+const customizeOpen = ref(false)
+const settingsOpen = ref(false)
+
+onMounted(() => {
   try {
-    const order = await api.orderCreate({ items: [{ productId, quantity: 1 }] })
-    await showConfirmDialog({
-      title: '确认支付',
-      message: `订单号 ${order.orderNo}\n应付 ¥${order.payAmount}（模拟支付）`,
-      confirmButtonText: '立即支付',
-    })
-    const paid = await api.orderPay(order.orderId)
-    showToast(paid.status === 2 ? '支付成功' : '支付成功, 等待发货')
-    loadMember()
-  } catch (e: any) {
-    if (e !== 'cancel' && e?.message) showToast(e.message)
-  } finally { buying.value = '' }
+    selectedWallpaperId.value = localStorage.getItem(WP_KEY) || ''
+    hiddenNavIds.value = JSON.parse(localStorage.getItem(HIDDEN_KEY) || '[]')
+  } catch { /* 本地存储异常忽略 */ }
+})
+
+const wallpaperUrl = computed(() => {
+  const hit = (wallpapers.value || []).find((w) => w.id === selectedWallpaperId.value)
+  return hit?.url || ''
+})
+
+const groups = computed(() => {
+  const visible = (navs.value || []).filter((n) => !hiddenNavIds.value.includes(n.id))
+  const map = new Map<string, CmsNav[]>()
+  for (const n of visible) {
+    const key = n.groupName || '导航'
+    if (!map.has(key)) map.set(key, [])
+    map.get(key)!.push(n)
+  }
+  return Array.from(map, ([name, items]) => ({ name, items }))
+})
+
+function pickWallpaper(id: string) {
+  selectedWallpaperId.value = id
+  if (import.meta.client) localStorage.setItem(WP_KEY, id)
 }
+function toggleNav(id: string) {
+  const set = new Set(hiddenNavIds.value)
+  set.has(id) ? set.delete(id) : set.add(id)
+  hiddenNavIds.value = Array.from(set)
+  if (import.meta.client) localStorage.setItem(HIDDEN_KEY, JSON.stringify(hiddenNavIds.value))
+}
+
+function openNav(n: CmsNav) {
+  if (n.external === 1) {
+    if (import.meta.client) window.open(n.url, '_blank', 'noopener')
+  } else {
+    navigateTo(n.url)
+  }
+}
+
+// 暗黑切换时, 首页根容器 class 供样式微调(占位, 令牌已全局覆写)
+watch(isDark, () => {})
 </script>
 
 <style scoped>
-.pkg-sub { display: flex; align-items: center; gap: 8px; }
-.shop-tabs { margin: 14px 0 4px; border-radius: 10px; overflow: hidden; }
-.vip-hero { padding: 16px; }
-.vh-row { display: flex; align-items: center; gap: 12px; }
-.vh-info { flex: 1; min-width: 0; }
-.vh-name { font-size: 16px; font-weight: 700; color: rgba(0,0,0,0.88); }
-.vh-sub { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
-.vh-points { font-size: 12px; color: rgba(0,0,0,0.6); }
-.vh-guest { text-align: center; padding: 8px 0; }
-.vh-title { font-size: 18px; font-weight: 700; color: rgba(0,0,0,0.88); letter-spacing: 2px; }
-.vh-desc { font-size: 12px; color: rgba(0,0,0,0.6); margin: 6px 0 12px; }
-.vh-btns { display: flex; justify-content: center; gap: 12px; }
-.load-center { display: flex; justify-content: center; padding: 30px 0; }
+.home { min-height: 100vh; padding: 12px 12px 28px; max-width: 720px; margin: 0 auto; }
+.home-topbar { display: flex; align-items: center; justify-content: space-between; }
+.hb-btn {
+  display: inline-flex; align-items: center; gap: 5px; border: none; cursor: pointer;
+  background: var(--app-glass); color: var(--app-ink); border-radius: 999px; padding: 7px 14px;
+  font-size: 13px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--app-border);
+}
+.hb-btn .van-icon { font-size: 16px; }
+.hb-right { display: flex; gap: 8px; }
+.hb-icon {
+  width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--app-border); cursor: pointer;
+  background: var(--app-glass); color: var(--app-ink); display: flex; align-items: center; justify-content: center;
+  font-size: 20px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+}
+.home-hero { text-align: center; margin: 26px 0 8px; }
+.hh-title { font-size: 30px; font-weight: 800; letter-spacing: 3px; color: var(--app-ink); }
+.hh-sub { font-size: 13px; color: var(--app-ink-60); margin-top: 6px; }
+.nav-group { margin-top: 14px; }
+.ng-title { font-size: 14px; font-weight: 600; color: var(--app-ink); margin-bottom: 12px; }
+.ng-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; }
+.ng-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ng-icon {
+  width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+  font-size: 26px; background: var(--app-glass); border: 1px solid var(--app-border);
+}
+.ng-icon img { width: 30px; height: 30px; border-radius: 8px; object-fit: cover; }
+.ng-name { font-size: 12px; color: var(--app-ink-60); text-align: center; }
 </style>

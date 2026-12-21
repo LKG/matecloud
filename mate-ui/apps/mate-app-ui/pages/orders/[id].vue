@@ -48,12 +48,11 @@
         <van-button block round color="#1677ff" :loading="paying" @click="pay">立即支付 ¥{{ order.payAmount }}</van-button>
       </div>
       <div v-else-if="order.status !== 3" class="od-actions">
-        <van-button block round plain color="#1677ff" @click="router.replace('/')">再来一单</van-button>
+        <van-button block round plain color="#1677ff" @click="router.replace('/shop')">再来一单</van-button>
       </div>
     </template>
     <div v-else class="empty-tip">订单不存在</div>
 
-    <AppTabBar />
   </div>
 </template>
 

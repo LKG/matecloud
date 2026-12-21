@@ -187,8 +187,6 @@
       <van-popup v-model:show="calShow" position="bottom" round :style="{ height: '60%' }">
         <van-calendar :poppable="false" :show-confirm="false" :min-date="calMinDate" :max-date="calMaxDate" @confirm="onPickDate" />
       </van-popup>
-
-      <AppTabBar />
     </div>
     <template #fallback>
       <div class="cal-fallback"><van-loading type="spinner" vertical>挂历加载中…</van-loading></div>

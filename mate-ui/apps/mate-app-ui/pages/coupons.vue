@@ -63,14 +63,13 @@
             </div>
             <div class="coupon-right">
               <van-tag v-if="c.status !== 1" plain :type="c.status === 2 ? 'default' : 'danger'">{{ c.status === 2 ? '已使用' : '已过期' }}</van-tag>
-              <van-button v-else round plain size="small" color="#1677ff" @click="router.replace('/')">去使用</van-button>
+              <van-button v-else round plain size="small" color="#1677ff" @click="router.replace('/shop')">去使用</van-button>
             </div>
           </div>
         </template>
       </van-tab>
     </van-tabs>
 
-    <AppTabBar />
   </div>
 </template>
 

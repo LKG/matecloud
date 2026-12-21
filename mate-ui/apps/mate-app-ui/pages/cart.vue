@@ -48,7 +48,7 @@
       </div>
     </template>
     <van-empty v-else description="购物车还是空的">
-      <van-button round color="#1677ff" @click="router.replace('/')">去逛会员商城</van-button>
+      <van-button round color="#1677ff" @click="router.replace('/shop')">去逛会员商城</van-button>
     </van-empty>
 
     <!-- 结算: 可用券试算 + 下单 -->
@@ -81,7 +81,6 @@
       </div>
     </van-dialog>
 
-    <AppTabBar />
   </div>
 </template>
 

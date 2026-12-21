@@ -55,7 +55,6 @@
     </template>
 
     <div v-else class="empty-tip">请先登录</div>
-    <AppTabBar />
   </div>
 </template>
 

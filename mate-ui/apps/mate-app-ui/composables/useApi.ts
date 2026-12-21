@@ -4,7 +4,7 @@ import type {
   Member, MemberAuthResult, MemberLevel, MemberProfileCommand,
   ShopProduct, ShopCartItem, ShopCouponCenterItem, ShopMemberCoupon,
   ShopOrder, ShopOrderResult, ShopCheckoutCoupon, ShopOrderCreateCommand,
-  CalendarReminder, ReminderCommand,
+  CalendarReminder, ReminderCommand, CmsWallpaper, CmsNav,
 } from '@matecloud/core'
 
 interface ApiResult<T> { success: boolean; code?: string; msg?: string; data: T; repData?: any }
@@ -88,6 +88,10 @@ export function useApi() {
     products: (type?: number, category?: string) => call<ShopProduct[]>('/shop/products', { query: { ...(type ? { type } : {}), ...(category ? { category } : {}) } }),
     product: (id: string) => call<ShopProduct>(`/shop/products/${id}`),
 
+    // ---- CMS 首页壁纸/导航(公开, 仅 status=1, SSR 可取) ----
+    cmsWallpapers: () => call<CmsWallpaper[]>('/cms/wallpapers'),
+    cmsNavs: () => call<CmsNav[]>('/cms/navs'),
+
     // ---- 购物车 ----
     cartList: () => call<ShopCartItem[]>('/shop/cart'),
     cartAdd: (productId: string, quantity = 1) => call<void>('/shop/cart', { method: 'POST', body: { productId, quantity } }),
@@ -121,4 +125,4 @@ function clearMemberSessionOnce() {
   clear()
 }
 
-export type { Member, ShopProduct, ShopCartItem, ShopCouponCenterItem, ShopMemberCoupon, ShopOrder, ShopCheckoutCoupon }
+export type { Member, ShopProduct, ShopCartItem, ShopCouponCenterItem, ShopMemberCoupon, ShopOrder, ShopCheckoutCoupon, CmsWallpaper, CmsNav }
