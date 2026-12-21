@@ -27,6 +27,8 @@ export interface ShopProduct {
   type: ShopProductType
   /** 业务品类(券 scope=2 按此匹配), 如 素材/课程/周边 */
   category?: string
+  /** 权益发放键: makeup_card=补签卡(支付成功按件发放) */
+  benefitKey?: string
   price: number
   originalPrice?: number
   /** 会员天数(type=1 支付成功后开通 VIP 的天数) */
@@ -56,6 +58,7 @@ export interface ShopProductCommand {
   subtitle?: string
   type: ShopProductType
   category?: string
+  benefitKey?: string
   price: number
   originalPrice?: number
   durationDays?: number

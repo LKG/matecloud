@@ -34,7 +34,7 @@
 
       <div class="card stat-row">
         <div class="stat"><b>{{ member.points ?? 0 }}</b><span>积分</span></div>
-        <div class="stat"><b>{{ member.growth ?? 0 }}</b><span>成长值</span></div>
+        <div class="stat" @click="navigateTo('/product/sp_virtual_makeup_card')"><b>{{ member.makeupCards ?? 0 }}</b><span>补签卡</span></div>
         <div class="stat"><b>{{ member.continuousSignDays ?? 0 }}</b><span>连续签到</span></div>
         <div class="stat"><b>{{ member.totalSignDays ?? 0 }}</b><span>累计签到</span></div>
       </div>

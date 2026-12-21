@@ -56,6 +56,7 @@ public final class MemberAssembler {
         po.setLastSignInDate(m.getLastSignInDate());
         po.setContinuousSignDays(m.getContinuousSignDays());
         po.setTotalSignDays(m.getTotalSignDays());
+        po.setMakeupCards(m.getMakeupCards());
         po.setRemark(m.getRemark());
         return po;
     }
@@ -92,6 +93,7 @@ public final class MemberAssembler {
                 .lastSignInDate(po.getLastSignInDate())
                 .continuousSignDays(po.getContinuousSignDays())
                 .totalSignDays(po.getTotalSignDays())
+                .makeupCards(po.getMakeupCards())
                 .remark(po.getRemark())
                 .createdAt(po.getCreatedAt())
                 .updatedAt(po.getUpdatedAt())

@@ -28,6 +28,7 @@ import vip.mate.base.exception.BizException;
 import vip.mate.base.result.Result;
 import vip.mate.member.common.StpMemberUtil;
 import vip.mate.member.member.application.command.MemberAuthService;
+import vip.mate.member.member.application.command.MemberVipService;
 import vip.mate.member.member.application.command.ProfileCommand;
 import vip.mate.member.member.application.query.MemberQueryService;
 import vip.mate.member.member.domain.model.entity.Member;
@@ -35,6 +36,7 @@ import vip.mate.member.level.domain.model.entity.MemberLevel;
 import vip.mate.member.signin.application.command.SignInService;
 import vip.mate.member.types.exception.MemberErrorCode;
 
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 
@@ -54,6 +56,7 @@ public class MemberController {
     private final MemberQueryService queryService;
     private final SignInService signInService;
     private final MemberAuthService authService;
+    private final MemberVipService vipService;
 
     @GetMapping("/info")
     public Result<Member> info(@RequestParam(required = false) String memberId) {
@@ -96,8 +99,32 @@ public class MemberController {
         return Result.ok(signInService.monthDays(resolveMemberId(memberId), ym));
     }
 
+    /** 补签: 消耗 1 张补签卡回填本月漏签日(不产生积分/成长值)。 */
+    @PostMapping("/sign-in/makeup")
+    public Result<SignInService.SignInResult> makeUpSignIn(@RequestBody MakeUpCommand command,
+                                                           @RequestParam(required = false) String memberId) {
+        LocalDate date;
+        try {
+            date = LocalDate.parse(command.date());
+        } catch (Exception e) {
+            throw new BizException(MemberErrorCode.MAKEUP_DATE_INVALID);
+        }
+        return Result.ok(signInService.makeUpSignIn(resolveMemberId(memberId), date));
+    }
+
+    /** 积分兑换补签卡(默认 200 分/张, mate.member.makeup-card.points 可配)。 */
+    @PostMapping("/makeup-card/exchange")
+    public Result<MemberVipService.MakeupExchangeResult> exchangeMakeupCard(
+            @RequestParam(required = false) String memberId) {
+        return Result.ok(vipService.exchangeMakeupCard(resolveMemberId(memberId)));
+    }
+
     /** 改密请求体。 */
     public record ChangePasswordCommand(String oldPassword, String newPassword) {
+    }
+
+    /** 补签请求体(date=yyyy-MM-dd)。 */
+    public record MakeUpCommand(String date) {
     }
 
     private static String resolveMemberId(String memberId) {

@@ -77,6 +77,8 @@ public class Member {
     private LocalDate lastSignInDate;
     private Integer continuousSignDays;
     private Integer totalSignDays;
+    /** 补签卡持有数(商城购买/积分兑换增加, 补签消耗) */
+    private Integer makeupCards;
     private String remark;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

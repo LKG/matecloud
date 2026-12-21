@@ -40,6 +40,8 @@ public class SignInPO {
     private Integer points;
     private Integer continuousDays;
     private Integer rewardBonus;
+    /** 0正常签到/1补签(补签不产生积分) */
+    private Integer isMakeup;
 
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;

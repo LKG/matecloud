@@ -27,8 +27,14 @@
         @click="cell.inMonth && pick(cell.dateStr)"
       >
         {{ cell.day }}
-        <i v-if="cell.signed" class="cal-dot" />
+        <i v-if="cell.signed" class="cal-dot" :class="{ 'cal-dot--makeup': cell.makeup }" />
       </div>
+    </div>
+
+    <!-- 选中日: 本月漏签日可补签(消耗补签卡) -->
+    <div v-if="canMakeUp" class="mk-entry">
+      <span class="mke-txt">{{ picked }} 漏签了</span>
+      <van-button size="mini" round color="#ff6a00" @click="openMakeUp">用补签卡补签</van-button>
     </div>
 
     <!-- 选中日的电影/图书推荐(mate-notice 公共挂历) -->
@@ -55,9 +61,27 @@
     </div>
 
     <div v-if="isLoggedIn && signedCount" class="sc-tip">
-      本月签到 {{ signedCount }} 天{{ streakText ? ` · 当前连签 ${streakText} 天` : '' }}
+      本月签到 {{ signedCount }} 天{{ streakText ? ` · 当前连签 ${streakText} 天` : '' }}{{ makeupCards ? ` · 补签卡 ${makeupCards} 张` : '' }}
     </div>
     <div v-else-if="!isLoggedIn" class="sc-tip">登录后可用每日签到领积分</div>
+
+    <!-- 补签确认弹窗: 卡余额/补签/积分兑换/购买 -->
+    <van-dialog
+      v-model:show="mkShow" title="补签确认" show-cancel-button
+      confirm-button-text="确认补签" cancel-button-text="先不了"
+      :confirm-button-disabled="!makeupCards || mkBusy" :loading="mkBusy"
+      @confirm="doMakeUp"
+    >
+      <div class="mk-body">
+        <div class="mk-date">补签日: {{ picked }}</div>
+        <div class="mk-line">补签卡余额: <b>{{ makeupCards }}</b> 张 · 积分: <b>{{ points }}</b></div>
+        <div class="mk-note">每次补签消耗 1 张, 仅回填记录不产生当日积分/成长值</div>
+        <div class="mk-acts">
+          <van-button size="small" plain color="#ff6a00" :loading="exChanging" @click.stop="doExchange">200 积分兑换 1 张</van-button>
+          <van-button size="small" plain @click.stop="gotoBuyCard">购买补签卡</van-button>
+        </div>
+      </div>
+    </van-dialog>
   </div>
 </template>
 
@@ -84,7 +108,7 @@ const isCurrentMonth = computed(
 const monthLabel = computed(() => `${cursor.value.y} 年 ${cursor.value.m} 月`)
 const monthKey = computed(() => `${cursor.value.y}-${String(cursor.value.m).padStart(2, '0')}`)
 
-interface Cell { key: string; day: number; inMonth: boolean; isToday: boolean; signed: boolean; dateStr: string; points?: number; continuousDays?: number }
+interface Cell { key: string; day: number; inMonth: boolean; isToday: boolean; signed: boolean; makeup?: boolean; dateStr: string; points?: number; continuousDays?: number }
 const cells = computed<Cell[]>(() => {
   const { y, m } = cursor.value
   const first = new Date(y, m - 1, 1)
@@ -103,7 +127,7 @@ const cells = computed<Cell[]>(() => {
     out.push({
       key: `${monthKey.value}-${d}`, day: d, inMonth: true,
       isToday: todayStr === mk(y, m, d),
-      signed: !!s, points: s?.points, continuousDays: s?.continuousDays,
+      signed: !!s, makeup: s?.isMakeup === 1, points: s?.points, continuousDays: s?.continuousDays,
       dateStr: mk(y, m, d),
     })
   }
@@ -155,6 +179,63 @@ async function load() {
   if (!isLoggedIn.value) return
   try { days.value = await api.memberSignInCalendar(monthKey.value) }
   catch { days.value = [] }
+  loadMemberAssets()
+}
+
+// ---- 补签: 卡余额/积分来自会员信息 ----
+const makeupCards = ref(0)
+const points = ref(0)
+async function loadMemberAssets() {
+  try {
+    const m = await api.memberInfo()
+    makeupCards.value = m?.makeupCards ?? 0
+    points.value = m?.points ?? 0
+  } catch { /* 会话失效由 api 层清理 */ }
+}
+
+// 选中日为本月内、今天之前、未签到 → 可补签
+const canMakeUp = computed(() => {
+  if (!isLoggedIn.value || !picked.value || !isCurrentMonth.value) return false
+  return picked.value < todayStr() && !days.value.some(d => d.date === picked.value)
+})
+
+const mkShow = ref(false)
+const mkBusy = ref(false)
+const exChanging = ref(false)
+function openMakeUp() {
+  loadMemberAssets()
+  mkShow.value = true
+}
+
+async function doMakeUp() {
+  if (!makeupCards.value) { showToast('补签卡不足, 可先兑换或购买'); return }
+  mkBusy.value = true
+  try {
+    const r: any = await api.memberSignInMakeup(picked.value)
+    showToast(`补签成功, 连签恢复 ${r?.continuousDays ?? '-'} 天`)
+    mkShow.value = false
+    await load()
+    emit('signed')
+  } catch (e: any) {
+    showToast(e?.message || '补签失败')
+    mkShow.value = false
+  } finally { mkBusy.value = false }
+}
+
+async function doExchange() {
+  exChanging.value = true
+  try {
+    const r = await api.memberMakeupExchange()
+    showToast(`兑换成功, 补签卡 ${r.makeupCards} 张(消耗 ${r.costPoints} 积分)`)
+    makeupCards.value = r.makeupCards
+    points.value = r.pointsBalance
+  } catch (e: any) { showToast(e?.message || '兑换失败') }
+  finally { exChanging.value = false }
+}
+
+function gotoBuyCard() {
+  mkShow.value = false
+  navigateTo('/product/sp_virtual_makeup_card')
 }
 
 async function doSignIn() {
@@ -186,4 +267,19 @@ onMounted(() => { load(); pick(todayStr()) })
 .rec-title { font-size: 13px; font-weight: 600; color: rgba(0, 0, 0, 0.88); }
 .rec-sub { font-size: 11px; color: rgba(0, 0, 0, 0.6); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .rec-score { flex: none; font-size: 13px; font-weight: 700; color: #faad14; }
+
+/* 补签 */
+.cal-dot--makeup { background: #ff6a00 !important; opacity: 0.85; }
+.mk-entry {
+  display: flex; align-items: center; justify-content: space-between;
+  background: #fff7f0; border: 1px solid #ffe3c8; border-radius: 10px;
+  padding: 6px 10px; margin-top: 8px;
+}
+.mke-txt { font-size: 12px; color: #b25a1b; }
+.mk-body { padding: 14px 18px 18px; }
+.mk-date { font-size: 14px; font-weight: 700; color: rgba(0, 0, 0, 0.88); }
+.mk-line { font-size: 13px; color: rgba(0, 0, 0, 0.65); margin-top: 8px; }
+.mk-line b { color: #ff6a00; }
+.mk-note { font-size: 11px; color: rgba(0, 0, 0, 0.45); margin-top: 6px; line-height: 1.5; }
+.mk-acts { display: flex; gap: 10px; margin-top: 12px; }
 </style>

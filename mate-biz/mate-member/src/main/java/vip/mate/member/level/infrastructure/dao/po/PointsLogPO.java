@@ -36,6 +36,8 @@ public class PointsLogPO {
     public static final int TYPE_ADMIN = 3;
     public static final int TYPE_EXPIRE = 4;
     public static final int TYPE_REGISTER_GIFT = 5;
+    /** 积分兑换(如补签卡) */
+    public static final int TYPE_EXCHANGE = 6;
 
     @TableId(type = IdType.ASSIGN_ID)
     private String id;

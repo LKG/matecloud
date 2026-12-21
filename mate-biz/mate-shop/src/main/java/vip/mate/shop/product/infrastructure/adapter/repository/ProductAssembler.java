@@ -31,6 +31,7 @@ public final class ProductAssembler {
         po.setSubtitle(p.getSubtitle());
         po.setType(p.getType());
         po.setCategory(p.getCategory());
+        po.setBenefitKey(p.getBenefitKey());
         po.setPrice(p.getPrice());
         po.setOriginalPrice(p.getOriginalPrice());
         po.setDurationDays(p.getDurationDays());
@@ -55,6 +56,7 @@ public final class ProductAssembler {
                 .subtitle(po.getSubtitle())
                 .type(po.getType())
                 .category(po.getCategory())
+                .benefitKey(po.getBenefitKey())
                 .price(po.getPrice())
                 .originalPrice(po.getOriginalPrice())
                 .durationDays(po.getDurationDays())

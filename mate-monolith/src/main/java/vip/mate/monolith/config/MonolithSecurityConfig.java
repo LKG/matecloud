@@ -71,6 +71,8 @@ public class MonolithSecurityConfig implements WebMvcConfigurer {
                         "/api/v1/member/profile",
                         "/api/v1/member/password",
                         "/api/v1/member/sign-in",
+                        "/api/v1/member/sign-in/makeup",
+                        "/api/v1/member/makeup-card/exchange",
                         "/api/v1/member/sign-ins",
                         // 等级体系公开配置: 个人中心星级展示匿名可读
                         "/api/v1/member/levels",

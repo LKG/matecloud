@@ -43,6 +43,8 @@ public class ProductPO {
     private Integer type;
     /** 业务品类(券 scope=2 按此匹配) */
     private String category;
+    /** 权益发放键: makeup_card=补签卡 */
+    private String benefitKey;
     private BigDecimal price;
     private BigDecimal originalPrice;
     private Integer durationDays;

@@ -66,6 +66,11 @@ public class DubboMemberVipAdapter implements MemberVipPort {
         unwrap(rpcMemberVipService.giftPoints(memberId, points, sourceId, remark), "giftPoints");
     }
 
+    @Override
+    public void grantMakeupCards(String memberId, int count, String source) {
+        unwrap(rpcMemberVipService.grantMakeupCards(memberId, count, source), "grantMakeupCards");
+    }
+
     private static void unwrap(Result<Boolean> result, String op) {
         if (result == null || !Boolean.TRUE.equals(result.getSuccess())) {
             throw new BizException(ShopErrorCode.MEMBER_RPC_FAILED.getCode(),

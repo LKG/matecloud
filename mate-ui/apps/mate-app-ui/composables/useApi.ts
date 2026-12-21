@@ -9,8 +9,8 @@ import type {
 
 interface ApiResult<T> { success: boolean; code?: string; msg?: string; data: T; repData?: any }
 
-/** C 端首页日历卡: 月度签到日条目(mate-member /member/sign-ins) */
-export interface MemberSignInDay { date: string; points?: number; continuousDays?: number }
+/** C 端首页日历卡: 月度签到日条目(mate-member /member/sign-ins, isMakeup=1 为补签) */
+export interface MemberSignInDay { date: string; points?: number; continuousDays?: number; isMakeup?: number }
 
 /** 日历卡每日推荐(mate-notice /calendar/{movie|book}/today, 匿名可读) */
 export interface CalendarItem { rankNo?: number; bookName?: string; movieName?: string; author?: string; director?: string; region?: string; firstReleaseDate?: string; firstPublishDate?: string; doubanScore?: number; summary?: string; calendarCopy?: string; doubanUrl?: string; anniversaryYears?: number; mode?: string }
@@ -65,6 +65,12 @@ export function useApi() {
     memberSignIn: () => call<any>('/member/sign-in', { method: 'POST' }),
     memberSignInCalendar: (month?: string) =>
       call<MemberSignInDay[]>('/member/sign-ins', { query: month ? { month } : {} }),
+    /** 补签: 消耗 1 张补签卡回填本月漏签日 */
+    memberSignInMakeup: (date: string) =>
+      call<any>('/member/sign-in/makeup', { method: 'POST', body: { date } }),
+    /** 积分兑换补签卡(200 分/张) */
+    memberMakeupExchange: () =>
+      call<{ cards: number; costPoints: number; pointsBalance: number; makeupCards: number }>('/member/makeup-card/exchange', { method: 'POST' }),
 
     // ---- 公共挂历推荐(匿名, SSR 可取) ----
     calendarMovie: (date?: string) => call<CalendarOfDay>('/calendar/movie/today', { query: date ? { date } : {} }),

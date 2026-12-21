@@ -40,8 +40,10 @@ import vip.mate.starter.lock.DistributedLock;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * 每日签到单一入口 — 连签判定 + 阶梯奖励 + 积分/成长值/等级联动, 全部在同一事务内。
@@ -153,7 +155,69 @@ public class SignInService {
         return rules.stream().findFirst().map(SignInRulePO::getRewardBonus).orElse(0);
     }
 
-    /** C 端日历卡: 某自然月内我的签到日列表(日期/当日积分/连签天数)。 */
+    /**
+     * 补签: 消耗 1 张补签卡回填本月漏签日, 不产生积分/成长值。
+     *
+     * <p>补签后基于全量记录重算"以最近签到日为终点"的连签数, 保证
+     * continuous_sign_days / last_sign_in_date 与签到流水一致(补卡不断档)。
+     */
+    @Transactional
+    @DistributedLock(name = "'member:signin:' + #memberId", waitTime = 1)
+    public SignInResult makeUpSignIn(String memberId, LocalDate date) {
+        MemberAggregate aggregate = memberRepository.findById(memberId);
+        if (aggregate == null) {
+            throw new BizException(MemberErrorCode.MEMBER_NOT_FOUND);
+        }
+        Member member = aggregate.getMember();
+        LocalDate today = LocalDate.now();
+
+        // 1. 仅允许补签本月内、今天之前的日期
+        if (date == null || !date.isBefore(today) || !YearMonth.from(date).equals(YearMonth.from(today))) {
+            throw new BizException(MemberErrorCode.MAKEUP_DATE_INVALID);
+        }
+        // 2. 该日已有记录(正常签到或此前补签)不可重复
+        if (signInDao.selectCount(new LambdaQueryWrapper<SignInPO>()
+                .eq(SignInPO::getMemberId, memberId)
+                .eq(SignInPO::getSignDate, date)) > 0) {
+            throw new BizException(MemberErrorCode.ALREADY_SIGNED_DAY);
+        }
+
+        // 3. 重算连签: 近 120 天记录 + 本次补签日, 从最近签到日向前数连续天数
+        Set<LocalDate> dates = new HashSet<>();
+        signInDao.selectList(new LambdaQueryWrapper<SignInPO>()
+                        .select(SignInPO::getSignDate)
+                        .eq(SignInPO::getMemberId, memberId)
+                        .ge(SignInPO::getSignDate, today.minusDays(120)))
+                .forEach(p -> dates.add(p.getSignDate()));
+        dates.add(date);
+        LocalDate latest = dates.stream().max(LocalDate::compareTo).orElse(date);
+        int continuous = 0;
+        for (LocalDate c = latest; dates.contains(c); c = c.minusDays(1)) {
+            continuous++;
+        }
+
+        // 4. 聚合内扣卡 + 签到态回写(不足抛 MAKEUP_CARD_INSUFFICIENT)
+        aggregate.recordMakeUp(date, continuous, 1);
+
+        SignInPO signIn = new SignInPO();
+        signIn.setMemberId(memberId);
+        signIn.setMemberName(member.getNickname());
+        signIn.setSignDate(date);
+        signIn.setPoints(0);
+        signIn.setContinuousDays(continuous);
+        signIn.setRewardBonus(0);
+        signIn.setIsMakeup(1);
+        signInDao.insert(signIn);
+
+        memberRepository.update(aggregate);
+        log.info("[member] 补签成功 memberId={} date={} 重算连签={}天 余卡={}",
+                memberId, date, continuous, member.getMakeupCards());
+
+        return new SignInResult(date, continuous, member.getTotalSignDays(), 0, 0,
+                0, member.getPoints(), member.getGrowth(), false, member.getLevelName());
+    }
+
+    /** C 端日历卡: 某自然月内我的签到日列表(日期/当日积分/连签天数/是否补签)。 */
     public List<SignInDay> monthDays(String memberId, YearMonth ym) {
         return signInDao.selectList(new LambdaQueryWrapper<SignInPO>()
                         .eq(SignInPO::getMemberId, memberId)
@@ -161,12 +225,12 @@ public class SignInService {
                         .le(SignInPO::getSignDate, ym.atEndOfMonth())
                         .orderByAsc(SignInPO::getSignDate))
                 .stream()
-                .map(p -> new SignInDay(p.getSignDate(), p.getPoints(), p.getContinuousDays()))
+                .map(p -> new SignInDay(p.getSignDate(), p.getPoints(), p.getContinuousDays(), p.getIsMakeup()))
                 .toList();
     }
 
     /** 日历卡单日条目。 */
-    public record SignInDay(LocalDate date, Integer points, Integer continuousDays) {
+    public record SignInDay(LocalDate date, Integer points, Integer continuousDays, Integer isMakeup) {
     }
 
     /** 签到结果明细。 */

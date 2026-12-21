@@ -4,8 +4,8 @@
 /** 会员状态: 1正常/2冻结/3注销 */
 export type MemberStatus = 1 | 2 | 3
 
-/** 积分/成长值变动类型 */
-export type PointsChangeType = 1 | 2 | 3 | 4 | 5
+/** 积分/成长值变动类型(6=积分兑换补签卡) */
+export type PointsChangeType = 1 | 2 | 3 | 4 | 5 | 6
 
 /** 会员(C 端账号) */
 export interface Member {
@@ -43,6 +43,8 @@ export interface Member {
   lastSignInDate?: string
   continuousSignDays: number
   totalSignDays: number
+  /** 补签卡持有数(购买/兑换增加, 补签消耗) */
+  makeupCards?: number
   remark?: string
   createdAt?: string
   updatedAt?: string

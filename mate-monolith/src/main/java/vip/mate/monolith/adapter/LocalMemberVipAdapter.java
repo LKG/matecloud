@@ -63,4 +63,9 @@ public class LocalMemberVipAdapter implements MemberVipPort {
     public void giftPoints(String memberId, int points, String sourceId, String remark) {
         memberVipService.giftPoints(memberId, points, sourceId, remark);
     }
+
+    @Override
+    public void grantMakeupCards(String memberId, int count, String source) {
+        memberVipService.grantMakeupCards(memberId, count, source);
+    }
 }

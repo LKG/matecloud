@@ -138,4 +138,30 @@ public class MemberAggregate {
         member.setTotalSignDays(member.getTotalSignDays() + 1);
         applyPoints(pointsGain);
     }
+
+    /** 补签卡到账(购买履约/积分兑换)。 */
+    public void addMakeupCards(int count) {
+        if (count <= 0) {
+            throw new BizException(MemberErrorCode.CHANGE_POINTS_EMPTY.getCode(), "补签卡数量须大于0");
+        }
+        int now = member.getMakeupCards() == null ? 0 : member.getMakeupCards();
+        member.setMakeupCards(now + count);
+    }
+
+    /**
+     * 补签落地: 消耗 1 张卡, 回填历史签到日。
+     * 不产生积分/成长值; 连签数与最近签到日由调用方基于全量记录重算后传入。
+     */
+    public void recordMakeUp(LocalDate signDate, int continuous, int cardCost) {
+        int now = member.getMakeupCards() == null ? 0 : member.getMakeupCards();
+        if (now < cardCost) {
+            throw new BizException(MemberErrorCode.MAKEUP_CARD_INSUFFICIENT);
+        }
+        member.setMakeupCards(now - cardCost);
+        if (member.getLastSignInDate() == null || signDate.isAfter(member.getLastSignInDate())) {
+            member.setLastSignInDate(signDate);
+        }
+        member.setContinuousSignDays(Math.max(continuous, 1));
+        member.setTotalSignDays(member.getTotalSignDays() + 1);
+    }
 }

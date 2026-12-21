@@ -78,6 +78,8 @@ public class MemberPO {
     private LocalDate lastSignInDate;
     private Integer continuousSignDays;
     private Integer totalSignDays;
+    /** 补签卡持有数 */
+    private Integer makeupCards;
     private String remark;
 
     @TableField(fill = FieldFill.INSERT)

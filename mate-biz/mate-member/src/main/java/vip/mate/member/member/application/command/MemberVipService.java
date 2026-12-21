@@ -17,10 +17,12 @@ package vip.mate.member.member.application.command;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.mate.base.exception.BizException;
 import vip.mate.member.level.application.command.PointsService;
+import vip.mate.member.level.infrastructure.dao.po.PointsLogPO;
 import vip.mate.member.member.domain.adapter.repository.IMemberRepository;
 import vip.mate.member.member.domain.model.aggregate.MemberAggregate;
 import vip.mate.member.member.domain.model.entity.Member;
@@ -42,6 +44,10 @@ public class MemberVipService {
 
     private final IMemberRepository memberRepository;
     private final PointsService pointsService;
+
+    /** 补签卡积分兑换价(张)。 */
+    @Value("${mate.member.makeup-card.points:200}")
+    private int makeupCardPoints;
 
     /** 开通/续期 VIP。days 必须为正。 */
     @Transactional
@@ -93,6 +99,33 @@ public class MemberVipService {
             return;
         }
         pointsService.change(memberId, points, 2, sourceId, remark, null);
+    }
+
+    /** 发放补签卡(商城 benefit_key=makeup_card 订单履约)。 */
+    @Transactional
+    public void grantMakeupCards(String memberId, int count, String source) {
+        MemberAggregate aggregate = requireMember(memberId);
+        aggregate.addMakeupCards(count);
+        memberRepository.update(aggregate);
+        log.info("[member-vip] grant makeup cards memberId={} count={} source={}", memberId, count, source);
+    }
+
+    /** 积分兑换补签卡: 扣积分(change_type=6) + 到账同事务。 */
+    @Transactional
+    public MakeupExchangeResult exchangeMakeupCard(String memberId) {
+        pointsService.change(memberId, -makeupCardPoints, PointsLogPO.TYPE_EXCHANGE,
+                null, "兑换补签卡 x1", null);
+        MemberAggregate aggregate = requireMember(memberId);
+        aggregate.addMakeupCards(1);
+        memberRepository.update(aggregate);
+        Member m = aggregate.getMember();
+        log.info("[member-vip] exchange makeup card memberId={} cost={} cards={}",
+                memberId, makeupCardPoints, m.getMakeupCards());
+        return new MakeupExchangeResult(1, makeupCardPoints, m.getPoints(), m.getMakeupCards());
+    }
+
+    /** 兑换结果: 到账张数/消耗积分/积分余额/补签卡余量。 */
+    public record MakeupExchangeResult(int cards, int costPoints, int pointsBalance, int makeupCards) {
     }
 
     private MemberAggregate requireMember(String memberId) {

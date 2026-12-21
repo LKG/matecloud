@@ -87,6 +87,7 @@ public class ProductService {
                 .subtitle(cmd.subtitle())
                 .type(cmd.type() == null ? 2 : cmd.type())
                 .category(cmd.category())
+                .benefitKey(cmd.benefitKey())
                 .price(cmd.price())
                 .originalPrice(cmd.originalPrice())
                 .durationDays(cmd.durationDays() == null ? 0 : cmd.durationDays())
@@ -125,6 +126,7 @@ public class ProductService {
             String subtitle,
             Integer type,
             String category,
+            String benefitKey,
             BigDecimal price,
             BigDecimal originalPrice,
             Integer durationDays,

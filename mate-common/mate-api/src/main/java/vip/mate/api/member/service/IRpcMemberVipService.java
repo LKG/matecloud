@@ -52,6 +52,15 @@ public interface IRpcMemberVipService {
     Result<Boolean> giftPoints(String memberId, int points, String sourceId, String remark);
 
     /**
+     * 发放补签卡（benefit_key=makeup_card 商品支付成功后按件发放）。
+     *
+     * @param memberId 会员ID
+     * @param count    发放张数(>0)
+     * @param source   来源描述(订单号等, 记入日志)
+     */
+    Result<Boolean> grantMakeupCards(String memberId, int count, String source);
+
+    /**
      * 下单前校验/展示用的会员简要信息。
      */
     Result<MemberBriefResponse> getMemberBrief(String memberId);

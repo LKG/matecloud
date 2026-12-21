@@ -37,6 +37,8 @@ public class Product {
     private Integer type;
     /** 业务品类(券 scope=2 按此匹配), 如 素材/课程/周边 */
     private String category;
+    /** 权益发放键: makeup_card=补签卡(支付成功按件发放) */
+    private String benefitKey;
     private BigDecimal price;
     /** 划线价 */
     private BigDecimal originalPrice;

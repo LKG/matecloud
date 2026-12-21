@@ -64,6 +64,12 @@ public class RpcMemberVipServiceImpl implements IRpcMemberVipService {
     }
 
     @Override
+    public Result<Boolean> grantMakeupCards(String memberId, int count, String source) {
+        vipService.grantMakeupCards(memberId, count, source);
+        return Result.ok(Boolean.TRUE);
+    }
+
+    @Override
     public Result<MemberBriefResponse> getMemberBrief(String memberId) {
         Member member = queryService.findMember(memberId);
         if (member == null) {

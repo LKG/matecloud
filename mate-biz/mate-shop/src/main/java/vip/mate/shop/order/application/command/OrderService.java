@@ -197,7 +197,7 @@ public class OrderService {
         }
     }
 
-    /** 支付成功履约: 开/续 VIP、赠积分、销量累加(均幂等于本订单号)。 */
+    /** 支付成功履约: 开/续 VIP、赠积分、权益商品发补签卡、销量累加(均幂等于本订单号)。 */
     private void fulfill(OrderAggregate aggregate) {
         int vipDays = aggregate.totalVipDays();
         if (vipDays > 0) {
@@ -207,7 +207,16 @@ public class OrderService {
             memberVipPort.giftPoints(aggregate.getMemberId(), aggregate.getPointsGift(),
                     aggregate.getOrderNo(), "购物赠送");
         }
+        // 权益商品履约: benefit_key=makeup_card 的条目按件发放补签卡
+        Map<String, Product> productMap = productRepository
+                .findByIds(aggregate.getItems().stream().map(OrderItem::getProductId).distinct().toList()).stream()
+                .collect(Collectors.toMap(Product::getId, Function.identity()));
         for (OrderItem item : aggregate.getItems()) {
+            Product product = productMap.get(item.getProductId());
+            if (product != null && "makeup_card".equals(product.getBenefitKey())) {
+                memberVipPort.grantMakeupCards(aggregate.getMemberId(), item.getQuantity(),
+                        "订单 " + aggregate.getOrderNo());
+            }
             productRepository.increaseSales(item.getProductId(), item.getQuantity());
         }
         log.info("[shop] order fulfilled no={} vipDays={} points={}",

@@ -49,6 +49,9 @@ public enum MemberErrorCode implements ErrorCode {
 
     // ---- 签到 ----
     ALREADY_SIGNED_TODAY("MEMB010", "今日已签到"),
+    MAKEUP_DATE_INVALID("MEMB040", "仅可补签本月内、今天之前的漏签日"),
+    ALREADY_SIGNED_DAY("MEMB041", "该日已有签到记录"),
+    MAKEUP_CARD_INSUFFICIENT("MEMB042", "补签卡不足, 可积分兑换或购买"),
     LEVEL_NOT_FOUND("MEMB020", "等级不存在"),
     LEVEL_NO_DUPLICATE("MEMB021", "等级序号已存在"),
     LEVEL_HAS_MEMBERS("MEMB022", "该等级下存在会员，不可删除"),

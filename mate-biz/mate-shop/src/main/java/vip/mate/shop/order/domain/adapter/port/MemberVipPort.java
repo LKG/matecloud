@@ -30,4 +30,7 @@ public interface MemberVipPort {
 
     /** 购物赠积分, sourceId=订单号。 */
     void giftPoints(String memberId, int points, String sourceId, String remark);
+
+    /** 发放补签卡(benefit_key=makeup_card 商品履约), 失败抛 BizException(SHPC001)。 */
+    void grantMakeupCards(String memberId, int count, String source);
 }
