@@ -9,14 +9,15 @@
   </div>
 
   <van-tabbar route safe-area-inset-bottom active-color="#1677ff" class="nav-shell">
-    <van-tabbar-item replace to="/" name="home" icon="shop-o">会员商城</van-tabbar-item>
+    <van-tabbar-item replace to="/calendar" name="nav-home" icon="calendar-o">首页</van-tabbar-item>
+    <van-tabbar-item replace to="/" name="shop" icon="shop-o">会员商城</van-tabbar-item>
     <van-tabbar-item replace to="/user" name="user" icon="user-o">我的</van-tabbar-item>
   </van-tabbar>
 </template>
 
 <script setup lang="ts">
 import { showToast } from 'vant'
-// 底部导航(收敛后仅 2 项, 京东风悬浮圆角卡): 订单/优惠券入口收进个人中心,
+// 底部导航(3 项, 京东风悬浮圆角卡): 首页=公共挂历; 订单/优惠券入口收进个人中心,
 // 购物车改为全局浮动气泡 CartBubble(见 app.vue)。
 function aiComingSoon() {
   showToast({ message: 'AI 聊天会话正在紧张开发中, 敬请期待', icon: 'warning-o' })
@@ -27,7 +28,7 @@ function aiComingSoon() {
 /* 注意: van-tabbar 根元素会继承本组件 data-v 属性, 直接写类选择器即可;
    若用 :deep(.van-tabbar) 会编译成后代选择器反而匹配不到自身。 */
 .van-tabbar.nav-shell {
-  left: 46px; /* 左侧多留空, 与 AI 球拉开间距 */
+  left: 64px; /* 左侧留空完整容纳 AI 球 */
   right: 12px;
   width: auto; /* 覆盖 Vant 默认 width:100%, 否则 right 被忽略导致右侧溢出 */
   bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
@@ -39,10 +40,10 @@ function aiComingSoon() {
 }
 :deep(.van-tabbar-item__icon) { font-size: 20px; }
 
-/* AI 球: 参考京东"东东"——半探出屏幕左缘(被屏幕裁掉一半), 贴着导航卡左端 */
+/* AI 球: 贴着导航卡左端完整平滑展示(不被屏幕裁切) */
 .ai-float {
   position: fixed;
-  left: 0;
+  left: 6px;
   bottom: calc(env(safe-area-inset-bottom, 0px) + 9px);
   z-index: 2002; /* 压在导航卡之上 */
   display: flex;
@@ -54,7 +55,6 @@ function aiComingSoon() {
 }
 .ai-avatar {
   position: relative;
-  margin-left: -13px; /* 球宽 50(含描边), 仅左四分之一探出屏幕外 */
   width: 46px;
   height: 46px;
   border-radius: 50%;
@@ -80,5 +80,5 @@ function aiComingSoon() {
   color: #fff;
   border: 1px solid #fff;
 }
-.ai-label { font-size: 9px; color: rgba(0, 0, 0, 0.55); line-height: 1.2; margin-left: 6px; }
+.ai-label { font-size: 9px; color: rgba(0, 0, 0, 0.55); line-height: 1.2; margin-left: 4px; }
 </style>

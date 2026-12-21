@@ -44,7 +44,6 @@
         <van-cell title="会员套餐" icon="diamond-o" is-link @click="navigateTo('/plans')" />
         <van-cell title="我的订单" icon="orders-o" is-link @click="navigateTo('/orders')" />
         <van-cell title="优惠券包" icon="coupon-o" is-link @click="navigateTo('/coupons')" />
-        <van-cell title="公共挂历" icon="calendar-o" is-link @click="navigateTo('/calendar')" />
         <van-cell title="基础信息" icon="contact" is-link @click="navigateTo('/profile')" />
         <van-cell title="修改密码" icon="lock" is-link @click="navigateTo('/password')" />
         <van-cell title="账号信息" icon="info-o" is-link @click="navigateTo('/account')" />
