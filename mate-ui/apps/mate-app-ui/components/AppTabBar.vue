@@ -27,7 +27,7 @@ function aiComingSoon() {
 /* 注意: van-tabbar 根元素会继承本组件 data-v 属性, 直接写类选择器即可;
    若用 :deep(.van-tabbar) 会编译成后代选择器反而匹配不到自身。 */
 .van-tabbar.nav-shell {
-  left: 38px;
+  left: 24px;
   right: 12px;
   width: auto; /* 覆盖 Vant 默认 width:100%, 否则 right 被忽略导致右侧溢出 */
   bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
@@ -35,25 +35,26 @@ function aiComingSoon() {
   border-top: none;
   border-radius: 29px;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.10);
-  padding-left: 26px; /* 导航项避开探入卡内的半个 AI 球 */
+  padding-left: 12px; /* 导航项稍避开左侧探入的 AI 球 */
 }
 :deep(.van-tabbar-item__icon) { font-size: 20px; }
 
-/* AI 球: 一半探出导航卡左缘(京东"东东"风), 醒目区隔于导航项 */
+/* AI 球: 参考京东"东东"——半探出屏幕左缘(被屏幕裁掉一半), 贴着导航卡左端 */
 .ai-float {
   position: fixed;
-  left: 10px;
+  left: 0;
   bottom: calc(env(safe-area-inset-bottom, 0px) + 9px);
   z-index: 2002; /* 压在导航卡之上 */
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 1px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .ai-avatar {
   position: relative;
+  margin-left: -23px; /* 球宽 50(含描边), 左半探出屏幕外 */
   width: 46px;
   height: 46px;
   border-radius: 50%;
@@ -79,5 +80,5 @@ function aiComingSoon() {
   color: #fff;
   border: 1px solid #fff;
 }
-.ai-label { font-size: 9px; color: rgba(0, 0, 0, 0.55); line-height: 1.2; }
+.ai-label { font-size: 9px; color: rgba(0, 0, 0, 0.55); line-height: 1.2; margin-left: 6px; }
 </style>
