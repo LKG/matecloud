@@ -93,6 +93,9 @@ const VIEW_MAP: Record<string, () => Promise<any>> = {
   '/shop/orders':        () => import('@/views/shop/ShopOrderList.vue'),
   '/shop/products':      () => import('@/views/shop/ShopProductList.vue'),
   '/shop/coupons':       () => import('@/views/shop/ShopCouponList.vue'),
+  // CMS 内容管理 (mate-system cms, 路径对齐 menu-manifest.yml)
+  '/cms/wallpapers':     () => import('@/views/cms/WallpaperList.vue'),
+  '/cms/navs':           () => import('@/views/cms/NavList.vue'),
 }
 
 const PlaceholderView = () => import('@/views/common/PlaceholderView.vue')

@@ -159,6 +159,14 @@ export type {
   ShopOrderResult, ShopCheckoutCoupon, ShopOrderStatus, ShopSaleStatus,
 } from './types/shop'
 
+// CMS (mate-system cms 上下文: 首页壁纸 + 首页导航宫格)
+export {
+  cmsApi, cmsPublicApi, cmsAdminApi,
+} from './api/modules/cms'
+export type {
+  CmsWallpaper, CmsNav, CmsWallpaperCommand, CmsNavCommand,
+} from './types/cms'
+
 // Calendar (公共挂历页: 电影/图书推荐 + 提醒, mate-notice)
 export { calendarApi } from './api/modules/calendar'
 export type {
