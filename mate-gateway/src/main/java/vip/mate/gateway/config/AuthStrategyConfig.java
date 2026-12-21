@@ -38,6 +38,9 @@ public class AuthStrategyConfig {
             "/api/v1/auth/refresh",
             "/api/v1/auth/captcha",
             "/api/v1/auth/sms/**",
+            // 公共挂历页: 今日电影/图书推荐允许匿名读取(提醒接口仍走 loginPaths 鉴权)
+            "/api/v1/calendar/movie/today",
+            "/api/v1/calendar/book/today",
             // actuator: 仅健康探针/版本信息无鉴权放行; prometheus/metrics 等敏感端点纳入 adminPaths
             "/actuator/health",
             "/actuator/info",

@@ -25,9 +25,11 @@
     "echarts": "^5.5.1",
     "element-plus": "^2.13.7",
     "lucide-vue-next": "^0.468.0",
+    "lunar-javascript": "^1.7.9",
     "pdfjs-dist": "^4.7.76",
     "pinia": "^3.0.4",
     "pinia-plugin-persistedstate": "^4.0.0",
+    "tyme4ts": "^1.5.7",
     "vue": "^3.5.32",
     "vue-i18n": "11.3.2",
     "vue-router": "4.6.4"

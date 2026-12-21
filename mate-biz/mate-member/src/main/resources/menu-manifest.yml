@@ -1,0 +1,75 @@
+# ============================================================
+# mate-member 菜单自描述清单 (可插拔规范 §2)
+# 启动期由 mate-menu-starter MenuAutoRegistrar 幂等注册到 mate-system,
+# code 为稳定键, 数字 id 由 mate-system 内部分配并绑定超管角色。
+# path 与 mate-ui apps/admin router/dynamic.ts VIEW_MAP 注册路径一一对应。
+# ============================================================
+menus:
+  - code: member.management
+    name: 会员
+    nameEn: Members
+    path: /member
+    type: M
+    icon: Crown
+    sort: 7
+    children:
+      # ---- 会员列表 ----
+      - code: member.list
+        name: 会员管理
+        nameEn: Members
+        path: /member/members
+        component: member/MemberList
+        perms: member:member:list
+        type: C
+        icon: Users
+        sort: 1
+        children:
+          - { code: member.list.edit, name: 会员编辑, perms: member:member:edit, type: F, sort: 1 }
+          - { code: member.list.freeze, name: 冻结解冻, perms: member:member:freeze, type: F, sort: 2 }
+          - { code: member.list.points, name: 积分调整, perms: member:member:points, type: F, sort: 3 }
+          - { code: member.list.growth, name: 成长值调整, perms: member:member:growth, type: F, sort: 4 }
+          - { code: member.list.vip, name: VIP有效期管理, perms: member:member:vip, type: F, sort: 5 }
+      # ---- 等级配置 ----
+      - code: member.level
+        name: 等级配置
+        nameEn: Member Levels
+        path: /member/levels
+        component: member/LevelList
+        perms: member:level:list
+        type: C
+        icon: Medal
+        sort: 2
+        children:
+          - { code: member.level.add, name: 等级新增, perms: member:level:add, type: F, sort: 1 }
+          - { code: member.level.edit, name: 等级编辑, perms: member:level:edit, type: F, sort: 2 }
+          - { code: member.level.delete, name: 等级删除, perms: member:level:delete, type: F, sort: 3 }
+      # ---- 签到记录 ----
+      - code: member.signin
+        name: 签到记录
+        nameEn: Sign-ins
+        path: /member/sign-ins
+        component: member/SignInList
+        perms: member:signin:list
+        type: C
+        icon: CalendarCheck
+        sort: 3
+      # ---- 积分流水 ----
+      - code: member.points
+        name: 积分流水
+        nameEn: Points Ledger
+        path: /member/points
+        component: member/PointsLogList
+        perms: member:points:list
+        type: C
+        icon: Coins
+        sort: 4
+      # ---- 登录日志 ----
+      - code: member.loginlog
+        name: 登录日志
+        nameEn: Login Logs
+        path: /member/login-logs
+        component: member/MemberLoginLogList
+        perms: member:login:list
+        type: C
+        icon: LogIn
+        sort: 5

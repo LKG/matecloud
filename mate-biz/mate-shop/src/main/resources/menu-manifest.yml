@@ -1,0 +1,58 @@
+# ============================================================
+# mate-shop 菜单自描述清单 (可插拔规范 §2)
+# 启动期由 mate-menu-starter MenuAutoRegistrar 幂等注册到 mate-system,
+# code 为稳定键, 数字 id 由 mate-system 内部分配并绑定超管角色。
+# path 与 mate-ui apps/admin router/dynamic.ts VIEW_MAP 注册路径一一对应。
+# ============================================================
+menus:
+  - code: shop.management
+    name: 商城
+    nameEn: Shop
+    path: /shop
+    type: M
+    icon: ShoppingCart
+    sort: 8
+    children:
+      # ---- 订单管理 ----
+      - code: shop.order
+        name: 订单管理
+        nameEn: Orders
+        path: /shop/orders
+        component: shop/ShopOrderList
+        perms: shop:order:list
+        type: C
+        icon: List
+        sort: 1
+        children:
+          - { code: shop.order.detail, name: 订单详情, perms: shop:order:detail, type: F, sort: 1 }
+          - { code: shop.order.ship, name: 发货, perms: shop:order:ship, type: F, sort: 2 }
+          - { code: shop.order.close, name: 关闭订单, perms: shop:order:close, type: F, sort: 3 }
+      # ---- 商品管理 ----
+      - code: shop.product
+        name: 商品管理
+        nameEn: Products
+        path: /shop/products
+        component: shop/ShopProductList
+        perms: shop:product:list
+        type: C
+        icon: Goods
+        sort: 2
+        children:
+          - { code: shop.product.add, name: 商品新增, perms: shop:product:add, type: F, sort: 1 }
+          - { code: shop.product.edit, name: 商品编辑, perms: shop:product:edit, type: F, sort: 2 }
+          - { code: shop.product.delete, name: 商品删除, perms: shop:product:delete, type: F, sort: 3 }
+      # ---- 优惠券管理 ----
+      - code: shop.coupon
+        name: 优惠券管理
+        nameEn: Coupons
+        path: /shop/coupons
+        component: shop/ShopCouponList
+        perms: shop:coupon:list
+        type: C
+        icon: Ticket
+        sort: 3
+        children:
+          - { code: shop.coupon.add, name: 券新增, perms: shop:coupon:add, type: F, sort: 1 }
+          - { code: shop.coupon.edit, name: 券编辑, perms: shop:coupon:edit, type: F, sort: 2 }
+          - { code: shop.coupon.delete, name: 券删除, perms: shop:coupon:delete, type: F, sort: 3 }
+          - { code: shop.coupon.grant, name: 定向发券, perms: shop:coupon:grant, type: F, sort: 4 }

@@ -21,10 +21,13 @@ export const client = axios.create({
  */
 client.interceptors.request.use((config) => {
   const token = localStorage.getItem('mate_token')
-  if (token) {
-    const headerName = localStorage.getItem('mate_token_name') || 'Authorization'
+  const tokenName = localStorage.getItem('mate_token_name') || 'Authorization'
+  // 调用方已显式携带鉴权头时不覆盖 — 例: 公共挂历页以独立 member token
+  // (mate_member_token) 调用提醒接口, 需优先于后台 admin 的 mate_token。
+  const hasExplicitAuth = !!config.headers['Authorization'] || !!config.headers[tokenName]
+  if (token && !hasExplicitAuth) {
     // Sa-Token expects "Bearer <token>" (configured via sa-token.token-prefix in mate-defaults.yml)
-    config.headers[headerName] = token.startsWith('Bearer ') ? token : `Bearer ${token}`
+    config.headers[tokenName] = token.startsWith('Bearer ') ? token : `Bearer ${token}`
   }
 
   const tenantId = localStorage.getItem('mate_tenant_id')

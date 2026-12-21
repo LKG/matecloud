@@ -298,6 +298,60 @@ services:
     networks:
       - mate-net
 
+  mate-member:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE_PATH: mate-biz/mate-member
+    container_name: mate-member
+    restart: unless-stopped
+    depends_on:
+      - nacos
+      - redis
+      - mysql
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      NACOS_HOST: nacos
+      NACOS_PORT: 8848
+      NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
+      NACOS_PASSWORD: ${NACOS_PASSWORD:-nacos}
+      MYSQL_HOST: mysql
+      REDIS_HOST: redis
+      RABBITMQ_HOST: rabbitmq
+      MINIO_ENDPOINT: http://minio:9000
+    ports:
+      - "9080:9080"
+    networks:
+      - mate-net
+
+  mate-shop:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE_PATH: mate-biz/mate-shop
+    container_name: mate-shop
+    restart: unless-stopped
+    depends_on:
+      - nacos
+      - redis
+      - mysql
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      NACOS_HOST: nacos
+      NACOS_PORT: 8848
+      NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
+      NACOS_PASSWORD: ${NACOS_PASSWORD:-nacos}
+      MYSQL_HOST: mysql
+      REDIS_HOST: redis
+      RABBITMQ_HOST: rabbitmq
+      MINIO_ENDPOINT: http://minio:9000
+    ports:
+      - "9090:9090"
+    networks:
+      - mate-net
+
   # ---- Monolith mode (opt-in alternative to the microservice stack above) ----
   # auth + system + notice in ONE JVM on port 9010 (same as the gateway, so the
   # frontend needs no change); no Nacos, no Dubbo, no broker.

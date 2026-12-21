@@ -130,6 +130,41 @@ export type {
   AdvancedQuery, ConditionGroup, QueryCondition, QueryFieldMeta, QueryFieldOption,
   QueryFieldType, FilterOperator, SavedFilterVO, SavedFilterRequest,
 } from './types/crm'
+
+// Member (mate-member, 电商会员体系)
+export {
+  memberApi, memberAuthApi, memberAdminApi, memberSelfApi,
+} from './api/modules/member'
+export type {
+  Member, MemberLevel, MemberLevelCommand, MemberQuery,
+  SignInRecord, PointsLog, SignInResult, PointsResult, GrowthResult, MemberLoginLog,
+  MemberStatus, PointsChangeType,
+  MemberAuthResult, MemberLoginCommand, MemberRegisterCommand, MemberProfileCommand,
+} from './types/member'
+// 会员会话工具(C 端 token 与后台 admin 隔离)
+export {
+  saveMemberSession, clearMemberSession, isMemberLoggedIn,
+  getMemberName, getMemberId, memberHeaders,
+  MEMBER_TOKEN_KEY, MEMBER_TOKEN_NAME_KEY, MEMBER_NAME_KEY, MEMBER_ID_KEY,
+} from './api/memberSession'
+
+// Shop (mate-shop, 商城: 商品/购物车/优惠券/订单)
+export {
+  shopApi, shopProductApi, shopCartApi, shopCouponApi, shopOrderApi, shopAdminApi,
+} from './api/modules/shop'
+export type {
+  ShopProduct, ShopProductCommand, ShopProductType,
+  ShopCouponTemplate, ShopCouponCommand, ShopCouponCenterItem, ShopMemberCoupon, ShopCouponStatus,
+  ShopCartItem, ShopOrder, ShopOrderItem, ShopOrderCreateCommand, ShopOrderItemCommand,
+  ShopOrderResult, ShopCheckoutCoupon, ShopOrderStatus, ShopSaleStatus,
+} from './types/shop'
+
+// Calendar (公共挂历页: 电影/图书推荐 + 提醒, mate-notice)
+export { calendarApi } from './api/modules/calendar'
+export type {
+  MovieOfDayView, BookOfDayView, CalendarReminder, ReminderCommand,
+  CalendarMovieItem, CalendarBookItem, CalendarMode, ReminderRepeat,
+} from './types/calendar'
 // Stores
 export { useAuthStore } from './stores/auth'
 export { useAppStore } from './stores/app'

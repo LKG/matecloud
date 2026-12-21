@@ -1,0 +1,133 @@
+/* 会员端全局样式: gotab 风改版 —— 毛玻璃卡片 + Ant Blue 主色 + 透明度文字层级。
+   类名与页面模板保持一致; 配色令牌同时输出为 CSS 变量与 Tailwind 主题(tailwind.config.ts)。 */
+:root {
+  --app-primary: #1677ff;
+  --app-primary-soft: #69b1ff;
+  --app-primary-deep: #0e5fd8;
+  --app-hot: #ff4d4f;
+  --app-hot-deep: #d9363e;
+  --app-ok: #02c160;
+  --app-ink: rgba(0, 0, 0, 0.88);
+  --app-ink-60: rgba(0, 0, 0, 0.6);
+  --app-ink-40: rgba(0, 0, 0, 0.4);
+  /* 玻璃表面: 浅色层(内容卡) / 深色层(横幅) */
+  --app-glass: rgba(255, 255, 255, 0.7);
+  --app-glass-dark: rgba(20, 20, 20, 0.72);
+  --app-border: rgba(255, 255, 255, 0.45);
+  --app-radius: 16px;
+}
+
+html, body { margin: 0; padding: 0; color: var(--app-ink); }
+.app-shell { min-height: 100vh; }
+
+/* 站点级"壁纸": 无壁纸资产时用固定渐变模拟 gotab 全屏底图, 玻璃卡浮于其上 */
+body::before {
+  content: "";
+  position: fixed; inset: 0; z-index: -1;
+  background:
+    radial-gradient(1200px 700px at 85% -10%, rgba(105, 177, 255, 0.55), transparent 60%),
+    radial-gradient(900px 600px at -10% 30%, rgba(22, 119, 255, 0.28), transparent 55%),
+    radial-gradient(1000px 800px at 60% 110%, rgba(34, 211, 238, 0.25), transparent 60%),
+    linear-gradient(160deg, #eaf2fe 0%, #dfeaff 55%, #d3e0f7 100%);
+}
+
+/* 页面内容区: 给底部 tabbar 留白 */
+.page { padding: 12px 12px 76px; max-width: 720px; margin: 0 auto; }
+.page-title { font-size: 19px; color: var(--app-ink); font-weight: 600; letter-spacing: 1px; margin: 14px 4px 10px; }
+.page-sub { font-size: 12px; color: var(--app-ink-60); margin: -6px 4px 12px; }
+
+/* 玻璃卡片(gotab: 圆角16 + 半透明白 + 强模糊, 少用投影) */
+.card {
+  background: var(--app-glass);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  padding: 14px;
+  margin-bottom: 12px;
+  backdrop-filter: blur(40px) saturate(2);
+  -webkit-backdrop-filter: blur(40px) saturate(2);
+  box-shadow: none;
+}
+.card--dark { background: var(--app-glass-dark); color: #fff; }
+.card--dark .pkg-name, .card--dark .blk-title { color: #fff; }
+.card--dark .pkg-sub, .card--dark .coupon-expire { color: rgba(255, 255, 255, 0.6); }
+
+/* Vant 导航/标签页融入玻璃底 */
+.van-nav-bar { background: transparent; }
+.van-tabs__wrap { background: transparent; }
+
+/* 套餐卡片 */
+.pkg-card { position: relative; overflow: hidden; }
+.pkg-tag {
+  position: absolute; top: 0; right: 0;
+  background: linear-gradient(135deg, #69b1ff, #1677ff);
+  color: #fff; font-size: 11px; padding: 3px 10px;
+  border-radius: 0 var(--app-radius) 0 12px;
+}
+.pkg-name { font-size: 16px; font-weight: 700; color: var(--app-ink); }
+.pkg-sub { font-size: 12px; color: var(--app-ink-60); margin-top: 2px; }
+.pkg-price-row { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
+.pkg-price { font-size: 24px; font-weight: 800; color: var(--app-hot-deep); }
+.pkg-price small { font-size: 13px; }
+.pkg-origin { font-size: 12px; color: var(--app-ink-40); text-decoration: line-through; }
+.pkg-days { font-size: 12px; color: var(--app-primary-deep); background: rgba(22, 119, 255, 0.1); border-radius: 4px; padding: 1px 6px; }
+.benefit-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.benefit-chip { font-size: 11px; color: var(--app-primary-deep); background: rgba(22, 119, 255, 0.08); border: 1px solid rgba(22, 119, 255, 0.25); border-radius: 999px; padding: 2px 9px; }
+.pkg-actions { display: flex; gap: 10px; margin-top: 12px; }
+.pkg-actions .van-button { flex: 1; }
+
+/* 订单/券通用 */
+.list-card { display: flex; flex-direction: column; gap: 6px; }
+.lc-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--app-ink-60); }
+.lc-title { font-size: 15px; font-weight: 600; color: var(--app-ink); }
+.lc-foot { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 4px; }
+.price-red { color: var(--app-hot-deep); font-weight: 700; }
+.st-0 { color: #faad14; } .st-1 { color: #1677ff; } .st-2 { color: #02c160; } .st-3 { color: rgba(0, 0, 0, 0.4); }
+
+/* 优惠券 */
+.coupon-card { display: flex; overflow: hidden; padding: 0; }
+.coupon-left {
+  width: 92px; flex: none; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; color: #fff;
+  background: linear-gradient(160deg, #69b1ff, #1677ff);
+}
+.coupon-left--used, .coupon-left--exp { background: rgba(0, 0, 0, 0.25); }
+.coupon-amount { font-size: 22px; font-weight: 800; }
+.coupon-cond { font-size: 11px; opacity: .9; margin-top: 2px; }
+.coupon-mid { flex: 1; padding: 12px; min-width: 0; }
+.coupon-name { font-size: 14px; font-weight: 600; color: var(--app-ink); }
+.coupon-desc { font-size: 11px; color: var(--app-ink-60); margin-top: 3px; }
+.coupon-expire { font-size: 11px; color: var(--app-ink-40); margin-top: 3px; }
+.coupon-right { display: flex; align-items: center; padding: 0 12px; }
+.coupon-disabled { opacity: .55; }
+
+/* 结算底部栏 */
+.submit-bar {
+  position: fixed; left: 0; right: 0; bottom: 50px; z-index: 10;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(0, 0, 0, 0.04);
+  display: flex; align-items: center; padding: 8px 14px; gap: 10px;
+  max-width: 720px; margin: 0 auto;
+}
+.submit-total { flex: 1; font-size: 13px; color: var(--app-ink-60); }
+.submit-total b { color: var(--app-hot-deep); font-size: 18px; }
+
+/* 日历卡(gotab 首页元素: 时钟 + 公历/农历/星期 + 月历签到网格) */
+.clock-time { font-size: 48px; font-weight: 600; line-height: 1.1; letter-spacing: 1px; color: var(--app-ink); font-variant-numeric: tabular-nums; }
+.clock-date { font-size: 13px; color: var(--app-ink-60); margin-top: 2px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 10px; }
+.cal-wk { text-align: center; font-size: 11px; color: var(--app-ink-40); }
+.cal-day {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 38px; border-radius: 10px; font-size: 13px; color: var(--app-ink);
+}
+.cal-day--out { color: var(--app-ink-40); }
+.cal-day--today { outline: 1.5px solid var(--app-primary); }
+.cal-day--done { background: linear-gradient(160deg, #69b1ff, #1677ff); color: #fff; font-weight: 600; }
+.cal-day { cursor: pointer; }
+.cal-day--picked { background: rgba(22, 119, 255, 0.16); font-weight: 700; }
+.cal-day--out { cursor: default; }
+.cal-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--app-ok); position: absolute; bottom: 5px; }
+.cal-day--done .cal-dot { background: #fff; }
+
+.empty-tip { text-align: center; color: var(--app-ink-60); font-size: 13px; padding: 40px 0; }

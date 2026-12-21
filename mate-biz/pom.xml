@@ -21,6 +21,8 @@
         <module>mate-notice</module>
         <module>mate-ai</module>
         <module>mate-crm</module>
+        <module>mate-member</module>
+        <module>mate-shop</module>
 
     </modules>
 

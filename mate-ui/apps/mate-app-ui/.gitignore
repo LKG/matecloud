@@ -1,0 +1,10 @@
+# Nuxt
+.nuxt/
+.output/
+dist/
+
+# deps / logs
+node_modules/
+*.log
+.env
+.env.local

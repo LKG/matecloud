@@ -12,7 +12,7 @@ spring:
         metadata:
           # P2: gateway auto-builds a route from this Nacos metadata (see
           # mate-gateway DiscoveryMetadataRouteLocator). No gateway change needed.
-          gateway-path: /api/v1/notices/**
+          gateway-path: /api/v1/notices/**,/api/v1/calendar/**
 
 mate:
   # Per-service Flyway history table = flyway_history_notice. Independent version

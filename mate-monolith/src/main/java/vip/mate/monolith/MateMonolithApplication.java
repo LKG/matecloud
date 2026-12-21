@@ -24,7 +24,9 @@ import org.springframework.context.annotation.FilterType;
 import vip.mate.ai.MateAiApplication;
 import vip.mate.auth.MateAuthApplication;
 import vip.mate.crm.MateCrmApplication;
+import vip.mate.member.MateMemberApplication;
 import vip.mate.notice.MateNoticeApplication;
+import vip.mate.shop.MateShopApplication;
 import vip.mate.system.MateSystemApplication;
 
 /**
@@ -52,7 +54,9 @@ import vip.mate.system.MateSystemApplication;
                 MateSystemApplication.class,
                 MateNoticeApplication.class,
                 MateAiApplication.class,
-                MateCrmApplication.class
+                MateCrmApplication.class,
+                MateMemberApplication.class,
+                MateShopApplication.class
         })
 })
 public class MateMonolithApplication {

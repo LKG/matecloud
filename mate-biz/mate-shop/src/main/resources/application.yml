@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: mate-shop
+  config:
+    import:
+      - classpath:mate-defaults.yml
+      - optional:nacos:mate-infra-${spring.profiles.active:dev}.yml
+      - optional:nacos:${spring.application.name}-${spring.profiles.active:dev}.yml
+  cloud:
+    nacos:
+      discovery:
+        metadata:
+          # P2: gateway auto-builds a route from this Nacos metadata (see
+          # mate-gateway DiscoveryMetadataRouteLocator). No gateway change needed.
+          gateway-path: /api/v1/shop/**
+
+mate:
+  # Per-service Flyway history table = flyway_history_shop. Independent
+  # version line V1.9.x — globally unique against the monolith's merged history.
+  module:
+    code: shop
+  shop:
+    order:
+      # 未支付订单保留分钟数(超时惰性取消, 参考 litemall 103 超时取消态)
+      pay-timeout-minutes: ${SHOP_PAY_TIMEOUT_MINUTES:30}
+    vip:
+      # 会员套餐商品下单成功后发放的赠送积分兜底(商品 points_gift 优先)
+      default-points: ${SHOP_VIP_DEFAULT_POINTS:0}
+
+server:
+  port: 9090
+
+logging:
+  level:
+    vip.mate.shop: debug

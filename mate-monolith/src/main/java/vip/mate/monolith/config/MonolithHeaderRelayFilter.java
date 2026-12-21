@@ -17,6 +17,7 @@ package vip.mate.monolith.config;
 
 import cn.dev33.satoken.SaManager;
 import cn.dev33.satoken.stp.StpUtil;
+import vip.mate.member.common.StpMemberUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -105,11 +106,21 @@ public class MonolithHeaderRelayFilter extends OncePerRequestFilter {
         if (token == null) {
             return null;
         }
+        // B 端 admin: 默认 StpUtil realm
+        Map<String, String> admin = resolveAdmin(token);
+        if (admin != null) {
+            return admin;
+        }
+        // C 端会员: 独立 "member" realm (公共挂历页提醒等)
+        return resolveMember(token);
+    }
+
+    private Map<String, String> resolveAdmin(String token) {
         Object loginId;
         try {
             loginId = StpUtil.getLoginIdByToken(token);
         } catch (Exception e) {
-            log.trace("[monolith-relay] token resolution failed: {}", e.getMessage());
+            log.trace("[monolith-relay] admin token resolution failed: {}", e.getMessage());
             return null;
         }
         if (loginId == null) {
@@ -130,6 +141,28 @@ public class MonolithHeaderRelayFilter extends OncePerRequestFilter {
             log.trace("[monolith-relay] session lookup failed for loginId={}: {}",
                     loginId, sessionEx.getMessage());
         }
+        return headers;
+    }
+
+    /**
+     * C 端会员身份回退: 用 {@link StpMemberUtil} 的独立 "member" realm 解析 token。
+     * 会员 id 为雪花数字串, 与 admin id 同命名空间不撞号, 故复用 {@link AuthHeaders#USER_ID}
+     * 透传给 notice 侧提醒接口(写入 mate_calendar_reminder.user_id)。仅注入身份, 不带
+     * 租户/角色等 B 端会话属性。未命中返回 null(匿名或 token 失效)。
+     */
+    private Map<String, String> resolveMember(String token) {
+        Object memberId;
+        try {
+            memberId = StpMemberUtil.STP_LOGIC.getLoginIdByToken(token);
+        } catch (Exception e) {
+            log.trace("[monolith-relay] member token resolution failed: {}", e.getMessage());
+            return null;
+        }
+        if (memberId == null) {
+            return null;
+        }
+        Map<String, String> headers = new LinkedHashMap<>();
+        headers.put(AuthHeaders.USER_ID, memberId.toString());
         return headers;
     }
 

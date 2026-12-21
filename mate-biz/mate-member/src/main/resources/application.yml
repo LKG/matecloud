@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: mate-member
+  config:
+    import:
+      - classpath:mate-defaults.yml
+      - optional:nacos:mate-infra-${spring.profiles.active:dev}.yml
+      - optional:nacos:${spring.application.name}-${spring.profiles.active:dev}.yml
+  cloud:
+    nacos:
+      discovery:
+        metadata:
+          # P2: gateway auto-builds a route from this Nacos metadata (see
+          # mate-gateway DiscoveryMetadataRouteLocator). No gateway change needed.
+          gateway-path: /api/v1/member/**
+
+mate:
+  # Per-service Flyway history table = flyway_history_member. Independent
+  # version line V1.8.x — globally unique against the monolith's merged history.
+  module:
+    code: member
+  member:
+    sign-in:
+      # 每次签到基础积分/成长值 (连签奖励另按 mate_member_sign_rule 叠加)
+      base-points: ${MEMBER_SIGNIN_BASE_POINTS:5}
+      base-growth: ${MEMBER_SIGNIN_BASE_GROWTH:5}
+    register:
+      # 注册赠送积分/成长值
+      gift-points: ${MEMBER_REGISTER_GIFT_POINTS:100}
+      gift-growth: ${MEMBER_REGISTER_GIFT_GROWTH:100}
+
+server:
+  port: 9080
+
+logging:
+  level:
+    vip.mate.member: debug

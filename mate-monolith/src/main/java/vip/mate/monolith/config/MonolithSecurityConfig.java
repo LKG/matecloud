@@ -60,6 +60,33 @@ public class MonolithSecurityConfig implements WebMvcConfigurer {
                         "/api/v1/auth/sms/**",
                         "/api/v1/auth/sso/**",
                         "/api/v1/auth/ldap/login",
+                        "/api/v1/member/auth/register",
+                        "/api/v1/member/auth/login",
+                        // 会员注册短信(mock)与退出: 预登录/无会话, 免 admin 校验
+                        "/api/v1/member/auth/sms",
+                        "/api/v1/member/auth/logout",
+                        // C 端会员自助(个人中心): 走 member realm, 由控制器 @SaCheckLogin(type="member")
+                        // 直接校验 Authorization 头里的会员 token, 故移出 admin StpUtil 拦截
+                        "/api/v1/member/info",
+                        "/api/v1/member/profile",
+                        "/api/v1/member/password",
+                        "/api/v1/member/sign-in",
+                        "/api/v1/member/sign-ins",
+                        // 公共挂历页: 今日电影/图书推荐允许匿名读取
+                        "/api/v1/calendar/movie/today",
+                        "/api/v1/calendar/book/today",
+                        // 提醒接口归属 C 端会员(member realm), 不走 admin StpUtil 校验;
+                        // 改由 NoticeAuthInterceptor 校验 relay 注入的 X-User-Id(仅有效 member token 才会注入)
+                        "/api/v1/calendar/reminder/**",
+                        // C 端商城(商品浏览/购物车/券/订单): 走 member realm, 控制器内
+                        // StpMemberUtil 自校验会员 token; 后台 /api/v1/shop/admin/** 不在此列,
+                        // 仍由 admin StpUtil + @SaCheckPermission 拦截
+                        "/api/v1/shop/products",
+                        "/api/v1/shop/products/**",
+                        "/api/v1/shop/cart",
+                        "/api/v1/shop/cart/**",
+                        "/api/v1/shop/coupons/**",
+                        "/api/v1/shop/orders/**",
                         "/api/v1/sso/callback/**",
                         "/actuator/health",
                         "/actuator/info"

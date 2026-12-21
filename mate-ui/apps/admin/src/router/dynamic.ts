@@ -83,6 +83,16 @@ const VIEW_MAP: Record<string, () => Promise<any>> = {
   '/crm/approvals':      () => import('@/views/crm/ApprovalCenter.vue'),
   '/crm/pool-config':    () => import('@/views/crm/PoolConfig.vue'),
   '/crm/tasks':          () => import('@/views/crm/TaskList.vue'),
+  // 会员中心 (mate-member)
+  '/member/members':     () => import('@/views/member/MemberList.vue'),
+  '/member/levels':      () => import('@/views/member/LevelList.vue'),
+  '/member/sign-ins':    () => import('@/views/member/SignInList.vue'),
+  '/member/points':      () => import('@/views/member/PointsLogList.vue'),
+  '/member/login-logs':  () => import('@/views/member/MemberLoginLogList.vue'),
+  // 商城管理 (mate-shop, 路径对齐 menu-manifest.yml)
+  '/shop/orders':        () => import('@/views/shop/ShopOrderList.vue'),
+  '/shop/products':      () => import('@/views/shop/ShopProductList.vue'),
+  '/shop/coupons':       () => import('@/views/shop/ShopCouponList.vue'),
 }
 
 const PlaceholderView = () => import('@/views/common/PlaceholderView.vue')

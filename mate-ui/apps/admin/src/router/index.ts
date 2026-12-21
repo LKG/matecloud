@@ -25,6 +25,33 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: false },
   },
   {
+    // 公共挂历页: 全屏无侧边栏, 允许匿名浏览(登录后才有自定义提醒)
+    path: '/calendar',
+    name: 'PublicCalendar',
+    component: () => import('@/views/calendar/Calendar.vue'),
+    meta: { requiresAuth: false },
+  },
+  // ---- C 端会员页(独立 member 会话, 不走后台 admin 登录态) ----
+  {
+    path: '/member/login',
+    name: 'MemberLogin',
+    component: () => import('@/views/member/MemberLogin.vue'),
+    meta: { requiresAuth: false },
+  },
+  {
+    path: '/member/register',
+    name: 'MemberRegister',
+    component: () => import('@/views/member/MemberRegister.vue'),
+    meta: { requiresAuth: false },
+  },
+  {
+    // 个人中心: 需会员登录(memberAuth 分支守卫, 与 admin requiresAuth 无关)
+    path: '/member/me',
+    name: 'MemberCenter',
+    component: () => import('@/views/member/MemberCenter.vue'),
+    meta: { requiresAuth: false, memberAuth: true },
+  },
+  {
     path: '/',
     name: 'Layout',
     component: () => import('@/layouts/DefaultLayout.vue'),
@@ -122,6 +149,14 @@ let revalidatedThisLoad = false
 
 router.beforeEach(async (to) => {
   const token = localStorage.getItem('mate_token')
+
+  // ---- C 端会员页守卫(member realm, 与 admin token 无关) ----
+  if (to.meta.memberAuth) {
+    const { isMemberLoggedIn } = await import('@matecloud/core')
+    return isMemberLoggedIn()
+      ? true
+      : { name: 'MemberLogin', query: { redirect: to.fullPath } }
+  }
 
   // ---- Public routes ----
   if (to.meta.requiresAuth === false) {
