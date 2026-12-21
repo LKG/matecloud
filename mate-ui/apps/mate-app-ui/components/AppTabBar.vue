@@ -10,14 +10,14 @@
 
   <van-tabbar route safe-area-inset-bottom active-color="#1677ff" class="nav-shell">
     <van-tabbar-item replace to="/calendar" name="nav-home" icon="calendar-o">首页</van-tabbar-item>
-    <van-tabbar-item replace to="/" name="shop" icon="shop-o">会员商城</van-tabbar-item>
     <van-tabbar-item replace to="/user" name="user" icon="user-o">我的</van-tabbar-item>
   </van-tabbar>
 </template>
 
 <script setup lang="ts">
 import { showToast } from 'vant'
-// 底部导航(3 项, 京东风悬浮圆角卡): 首页=公共挂历; 订单/优惠券入口收进个人中心,
+// 底部导航(2 项, 京东风悬浮圆角卡): 首页=公共挂历; 会员商城入口已下架(页面保留,
+// 经个人中心/套餐页进入); 订单/优惠券入口收进个人中心,
 // 购物车改为全局浮动气泡 CartBubble(见 app.vue)。
 function aiComingSoon() {
   showToast({ message: 'AI 聊天会话正在紧张开发中, 敬请期待', icon: 'warning-o' })
@@ -28,15 +28,15 @@ function aiComingSoon() {
 /* 注意: van-tabbar 根元素会继承本组件 data-v 属性, 直接写类选择器即可;
    若用 :deep(.van-tabbar) 会编译成后代选择器反而匹配不到自身。 */
 .van-tabbar.nav-shell {
-  left: 64px; /* 左侧留空完整容纳 AI 球 */
-  right: 12px;
+  left: 12px;
+  right: 12px; /* 左右留白对称, 圆角一致 */
   width: auto; /* 覆盖 Vant 默认 width:100%, 否则 right 被忽略导致右侧溢出 */
   bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
   height: 58px;
   border-top: none;
   border-radius: 29px;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.10);
-  padding-left: 12px; /* 导航项稍避开左侧探入的 AI 球 */
+  padding-left: 62px; /* 卡内左端留给 AI 球, 导航项从球右侧开始 */
 }
 /* Vant hairline 伪元素是直角 1px 白线, 不跟随圆角——深色页面下会在弧角外漏白线 */
 .van-tabbar.nav-shell::after {
@@ -44,10 +44,10 @@ function aiComingSoon() {
 }
 :deep(.van-tabbar-item__icon) { font-size: 20px; }
 
-/* AI 球: 贴着导航卡左端完整平滑展示(不被屏幕裁切) */
+/* AI 球: 嵌在导航卡左端内, 与卡片同体, 左右圆角对称 */
 .ai-float {
   position: fixed;
-  left: 6px;
+  left: 20px;
   bottom: calc(env(safe-area-inset-bottom, 0px) + 9px);
   z-index: 2002; /* 压在导航卡之上 */
   display: flex;
