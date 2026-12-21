@@ -8,18 +8,18 @@
     @update:show="(v: boolean) => emit('update:show', v)"
   >
     <div class="cz-body">
-      <div class="cz-title">自定义首页</div>
+      <div class="cz-title">{{ t('customize.title') }}</div>
 
       <!-- 壁纸宫格 -->
       <div class="cz-sec">
-        <div class="cz-sec-head">选择壁纸</div>
+        <div class="cz-sec-head">{{ t('customize.wallpaperSection') }}</div>
         <div class="cz-wp-grid">
           <div
             class="cz-wp-cell cz-wp-default"
             :class="{ 'cz-wp-active': !currentWallpaperId }"
             @click="emit('pick-wallpaper', '')"
           >
-            <span class="cz-wp-default-label">默认</span>
+            <span class="cz-wp-default-label">{{ t('customize.default') }}</span>
           </div>
           <div
             v-for="w in wallpapers"
@@ -32,12 +32,12 @@
             <span class="cz-wp-name">{{ w.name }}</span>
           </div>
         </div>
-        <div v-if="!wallpapers.length" class="cz-empty">后台暂未配置壁纸</div>
+        <div v-if="!wallpapers.length" class="cz-empty">{{ t('customize.noWallpaper') }}</div>
       </div>
 
       <!-- 首页导航显隐 -->
       <div class="cz-sec">
-        <div class="cz-sec-head">首页导航显示</div>
+        <div class="cz-sec-head">{{ t('customize.navSection') }}</div>
         <div v-for="g in groupedNavs" :key="g.name" class="cz-nav-group">
           <div class="cz-nav-group-name">{{ g.name }}</div>
           <div class="cz-nav-row">
@@ -55,7 +55,7 @@
             <span v-for="n in g.items" :key="n.id">{{ n.name }}</span>
           </div>
         </div>
-        <div v-if="!navs.length" class="cz-empty">后台暂未配置导航</div>
+        <div v-if="!navs.length" class="cz-empty">{{ t('customize.noNav') }}</div>
       </div>
     </div>
   </van-popup>
@@ -64,6 +64,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { CmsNav, CmsWallpaper } from '@matecloud/core'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   show: boolean
@@ -82,7 +84,7 @@ const emit = defineEmits<{
 const groupedNavs = computed(() => {
   const map = new Map<string, CmsNav[]>()
   for (const n of props.navs) {
-    const key = n.groupName || '导航'
+    const key = n.groupName || t('home.navFallbackGroup')
     if (!map.has(key)) map.set(key, [])
     map.get(key)!.push(n)
   }

@@ -7,19 +7,19 @@
     <div class="home-topbar">
       <button class="hb-pill" @click="customizeOpen = true">
         <van-icon name="apps-o" />
-        <span>自定义</span>
+        <span>{{ t('topbar.customize') }}</span>
       </button>
       <div class="hb-right">
-        <button class="hb-ico" :title="isDark ? '切到浅色' : '切到暗黑'" @click="toggleDark">
+        <button class="hb-ico" :title="isDark ? t('topbar.toLight') : t('topbar.toDark')" @click="toggleDark">
           <span class="hb-glyph">{{ isDark ? '☀️' : '🌙' }}</span>
         </button>
-        <button class="hb-ico" title="语言 / Language" @click="langOpen = true">
+        <button class="hb-ico" :title="t('topbar.language')" @click="langOpen = true">
           <span class="hb-glyph hb-lang">文<small>A</small></span>
         </button>
-        <button class="hb-ico" title="设置" @click="settingsOpen = true">
+        <button class="hb-ico" :title="t('topbar.settings')" @click="settingsOpen = true">
           <van-icon name="setting-o" />
         </button>
-        <button class="hb-ico" title="我的" @click="navigateTo('/user')">
+        <button class="hb-ico" :title="t('topbar.me')" @click="navigateTo('/user')">
           <van-icon name="user-o" />
         </button>
       </div>
@@ -27,8 +27,8 @@
 
     <!-- 品牌标题 -->
     <div class="home-hero">
-      <div class="hh-title">公文库</div>
-      <div class="hh-sub">一站式文档 · AI · 会员服务</div>
+      <div class="hh-title">{{ t('brand.name') }}</div>
+      <div class="hh-sub">{{ t('home.subtitle') }}</div>
     </div>
 
     <!-- 导航宫格(按分组卡片) -->
@@ -44,7 +44,7 @@
         </div>
       </div>
     </div>
-    <div v-if="!pending && !groups.length" class="empty-tip">首页导航尚未配置</div>
+    <div v-if="!pending && !groups.length" class="empty-tip">{{ t('home.emptyNav') }}</div>
 
     <CustomizeSheet
       v-model:show="customizeOpen"
@@ -59,7 +59,7 @@
     <van-action-sheet
       v-model:show="langOpen"
       :actions="langActions"
-      cancel-text="取消"
+      :cancel-text="t('common.cancel')"
       close-on-click-action
       @select="onPickLang"
     />
@@ -77,7 +77,7 @@ import SettingsSheet from '~/components/SettingsSheet.vue'
 
 const API = useApi()
 const { isDark, toggle: toggleDark } = useTheme()
-const { locale, setLocale } = useLocale()
+const { locale, setLocale, t } = useI18n()
 
 // SSR 取公开壁纸 + 导航, 首屏即可宫格化, 利于 SEO
 const { data: wallpapers, pending } = await useAsyncData('cms-wallpapers', () => API.cmsWallpapers().catch(() => [] as CmsWallpaper[]))
@@ -107,7 +107,7 @@ function onPickLang(_action: unknown, index: number) {
   const code = LOCALE_OPTIONS[index]?.code as LocaleCode | undefined
   if (!code) return
   setLocale(code)
-  showToast('语言偏好已保存，界面多语言即将上线')
+  showToast(t('lang.savedToast'))
 }
 
 onMounted(() => {
@@ -126,7 +126,7 @@ const groups = computed(() => {
   const visible = (navs.value || []).filter((n) => !hiddenNavIds.value.includes(n.id))
   const map = new Map<string, CmsNav[]>()
   for (const n of visible) {
-    const key = n.groupName || '导航'
+    const key = n.groupName || t('home.navFallbackGroup')
     if (!map.has(key)) map.set(key, [])
     map.get(key)!.push(n)
   }

@@ -7,10 +7,10 @@
     @update:show="(v: boolean) => emit('update:show', v)"
   >
     <div class="st-body">
-      <div class="st-title">设置</div>
+      <div class="st-title">{{ t('settings.title') }}</div>
       <van-cell-group inset class="st-group">
-        <van-cell title="主题色" is-link value="经典蓝" @click="soon" />
-        <van-cell title="清除本地个性化" is-link @click="clearLocal" />
+        <van-cell :title="t('settings.themeColor')" is-link :value="t('settings.themeColorValue')" @click="soon" />
+        <van-cell :title="t('settings.clearLocal')" is-link @click="clearLocal" />
       </van-cell-group>
     </div>
   </van-popup>
@@ -22,15 +22,17 @@ import { showToast } from 'vant'
 defineProps<{ show: boolean }>()
 const emit = defineEmits<{ (e: 'update:show', v: boolean): void }>()
 
+const { t } = useI18n()
+
 function soon() {
-  showToast('该选项即将开放, 敬请期待')
+  showToast(t('settings.soonToast'))
 }
 function clearLocal() {
   if (import.meta.client) {
     localStorage.removeItem('mate_home_wallpaper')
     localStorage.removeItem('mate_home_hidden_navs')
   }
-  showToast('已清除本地壁纸与导航设置')
+  showToast(t('settings.clearedToast'))
 }
 </script>
 
