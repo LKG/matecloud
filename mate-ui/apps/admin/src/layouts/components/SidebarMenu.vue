@@ -201,6 +201,9 @@ function resolveIcon(name: string) {
 
 .nav-icon {
   flex-shrink: 0;
+  /* EP 兜底图标无 size prop, CSS 锁定 18px 防撑大(同 SidebarSubtree) */
+  width: 18px;
+  height: 18px;
   opacity: 0.65;
 }
 .nav-item:hover .nav-icon { opacity: 0.85; }

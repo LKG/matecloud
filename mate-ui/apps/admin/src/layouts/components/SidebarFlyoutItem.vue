@@ -98,7 +98,7 @@ const indent = computed(() => ({ paddingLeft: `${12 + props.depth * 13}px` }))
   color: var(--mc-primary);
   font-weight: 600;
 }
-.fly-icon { flex-shrink: 0; opacity: 0.65; }
+.fly-icon { flex-shrink: 0; width: 16px; height: 16px; opacity: 0.65; }
 .fly-item:hover .fly-icon { opacity: 0.85; }
 .fly-item--active .fly-icon { opacity: 1; color: var(--mc-primary); }
 .fly-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

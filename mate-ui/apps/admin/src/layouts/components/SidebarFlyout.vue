@@ -92,7 +92,7 @@ function onHeader() {
 }
 .fly-header:hover { color: var(--mc-primary); }
 .fly-header.is-active { color: var(--mc-primary); }
-.fly-header-icon { flex-shrink: 0; opacity: 0.8; }
+.fly-header-icon { flex-shrink: 0; width: 16px; height: 16px; opacity: 0.8; }
 .fly-header-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .fly-body { padding-top: 2px; }

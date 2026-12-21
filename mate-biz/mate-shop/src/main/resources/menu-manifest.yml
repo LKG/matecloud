@@ -35,7 +35,7 @@ menus:
         component: shop/ShopProductList
         perms: shop:product:list
         type: C
-        icon: Goods
+        icon: Package
         sort: 2
         children:
           - { code: shop.product.add, name: 商品新增, perms: shop:product:add, type: F, sort: 1 }

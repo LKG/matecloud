@@ -3,7 +3,7 @@
     <!-- Hidden measurer: all items + a "more" button, used for width math only -->
     <div ref="measureRef" class="top-nav-measure" aria-hidden="true">
       <button v-for="it in allItems" :key="'m-' + it.key" class="top-nav-item" tabindex="-1">
-        <component :is="iconOf(it)" :size="16" /><span>{{ it.label }}</span>
+        <component :is="iconOf(it)" :size="16" class="top-nav-icon" /><span>{{ it.label }}</span>
       </button>
       <button class="top-nav-item top-nav-more" tabindex="-1">
         <span>{{ t('layout.more') }}</span><ChevronDown :size="14" />
@@ -18,7 +18,7 @@
       :class="{ active: isActive(it) }"
       @click="go(it)"
     >
-      <component :is="iconOf(it)" :size="16" /><span>{{ it.label }}</span>
+      <component :is="iconOf(it)" :size="16" class="top-nav-icon" /><span>{{ it.label }}</span>
     </button>
 
     <!-- Overflow "more" dropdown -->
@@ -197,7 +197,9 @@ watch([() => allItems.value.length, locale], async () => {
 .top-nav-more { gap: 3px; }
 .top-nav-more-wrap { flex-shrink: 0; height: 36px; display: inline-flex; align-items: center; }
 
-.more-item-icon { margin-right: 8px; vertical-align: -2px; }
+/* EP 兜底图标无 size prop, CSS 锁定防撑大(Lucide 图标同值不受影响) */
+.top-nav-icon { flex-shrink: 0; width: 16px; height: 16px; }
+.more-item-icon { margin-right: 8px; vertical-align: -2px; flex-shrink: 0; width: 14px; height: 14px; }
 :global(.el-dropdown-menu__item.is-active-top) {
   color: var(--mc-primary);
   font-weight: 600;

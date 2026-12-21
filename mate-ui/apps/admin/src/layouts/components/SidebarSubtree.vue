@@ -185,7 +185,9 @@ onBeforeUnmount(cancelClose)
   color: var(--mc-primary) !important;
   font-weight: 600;
 }
-.st-icon { flex-shrink: 0; opacity: 0.65; }
+/* 尺寸兜底: Lucide 图标靠 :size 属性, 但 EP 兜底图标(如 Goods/Medal)的 svg
+   无 width/height 且不认 size prop, 裸渲染会撑成巨大图标 — CSS 统一锁定。 */
+.st-icon { flex-shrink: 0; width: 18px; height: 18px; opacity: 0.65; }
 .st-item:hover .st-icon { opacity: 0.85; }
 .st-item--active .st-icon { opacity: 1; color: var(--mc-primary); }
 .st-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
