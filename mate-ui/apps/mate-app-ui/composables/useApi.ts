@@ -4,6 +4,7 @@ import type {
   Member, MemberAuthResult, MemberProfileCommand,
   ShopProduct, ShopCartItem, ShopCouponCenterItem, ShopMemberCoupon,
   ShopOrder, ShopOrderResult, ShopCheckoutCoupon, ShopOrderCreateCommand,
+  CalendarReminder, ReminderCommand,
 } from '@matecloud/core'
 
 interface ApiResult<T> { success: boolean; code?: string; msg?: string; data: T; repData?: any }
@@ -12,7 +13,7 @@ interface ApiResult<T> { success: boolean; code?: string; msg?: string; data: T;
 export interface MemberSignInDay { date: string; points?: number; continuousDays?: number }
 
 /** 日历卡每日推荐(mate-notice /calendar/{movie|book}/today, 匿名可读) */
-export interface CalendarItem { rankNo?: number; bookName?: string; movieName?: string; author?: string; director?: string; doubanScore?: number; calendarCopy?: string; anniversaryYears?: number; mode?: string }
+export interface CalendarItem { rankNo?: number; bookName?: string; movieName?: string; author?: string; director?: string; region?: string; firstReleaseDate?: string; firstPublishDate?: string; doubanScore?: number; summary?: string; calendarCopy?: string; doubanUrl?: string; anniversaryYears?: number; mode?: string }
 export interface CalendarOfDay { date: string; mode: string; message?: string; books?: CalendarItem[]; movies?: CalendarItem[] }
 
 export function useApi() {
@@ -67,6 +68,14 @@ export function useApi() {
     // ---- 公共挂历推荐(匿名, SSR 可取) ----
     calendarMovie: (date?: string) => call<CalendarOfDay>('/calendar/movie/today', { query: date ? { date } : {} }),
     calendarBook: (date?: string) => call<CalendarOfDay>('/calendar/book/today', { query: date ? { date } : {} }),
+
+    // ---- 挂历提醒(member realm, authHeader 已携带会员 token) ----
+    reminderList: (year?: number, month?: number) =>
+      call<CalendarReminder[]>('/calendar/reminder/list', { query: year ? { year, month } : {} }),
+    reminderCreate: (data: ReminderCommand) => call<CalendarReminder>('/calendar/reminder', { method: 'POST', body: data }),
+    reminderUpdate: (id: string, data: ReminderCommand) => call<CalendarReminder>(`/calendar/reminder/${id}`, { method: 'PUT', body: data }),
+    reminderToggle: (id: string) => call<CalendarReminder>(`/calendar/reminder/${id}/toggle`, { method: 'PUT' }),
+    reminderDelete: (id: string) => call<void>(`/calendar/reminder/${id}`, { method: 'DELETE' }),
 
     // ---- 商城商品(公开, SSR 可取) ----
     products: (type?: number) => call<ShopProduct[]>('/shop/products', { query: type ? { type } : {} }),

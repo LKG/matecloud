@@ -52,7 +52,6 @@
         <span class="mc-tip">已有账号？<el-link type="primary" :underline="false" class="mc-link" @click="router.push({ name: 'MemberLogin', query: route.query })">立即登录</el-link></span>
       </div>
       <div class="mc-foot">
-        <el-link :underline="false" class="mc-link" @click="router.push('/calendar')">返回挂历</el-link>
       </div>
     </div>
 

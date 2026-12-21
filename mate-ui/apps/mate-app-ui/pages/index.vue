@@ -59,9 +59,9 @@
     </div>
     <div v-if="!pending && !products?.length" class="empty-tip">暂无在售套餐</div>
 
+    <!-- 订单/优惠券已收敛到个人中心, 首页只留高频入口 -->
     <div class="quick-entries">
-      <div class="qe-item" @click="navigateTo('/coupons')"><van-icon name="coupon-o" /><span>领券中心</span></div>
-      <div class="qe-item" @click="navigateTo('/orders')"><van-icon name="orders-o" /><span>我的订单</span></div>
+      <div class="qe-item" @click="navigateTo('/calendar')"><van-icon name="calendar-o" /><span>公共挂历</span></div>
       <div class="qe-item" @click="navigateTo('/cart')"><van-icon name="shopping-cart-o" /><span>购物车</span></div>
       <div class="qe-item" @click="navigateTo('/user')"><van-icon name="user-o" /><span>个人中心</span></div>
     </div>

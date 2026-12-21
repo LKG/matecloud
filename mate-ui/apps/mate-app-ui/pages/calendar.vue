@@ -1,239 +1,240 @@
 <template>
-  <div class="cal-root" :class="skinClass" :style="skinVars">
-    <!-- ===== 顶部工具条 ===== -->
-    <header class="cal-topbar">
-      <div class="cal-brand">
-        <span class="cal-logo">📅</span>
-        <span class="cal-title">沐历 · 公共挂历</span>
-      </div>
-      <div class="cal-tools">
-        <div class="cal-skins">
-          <button
-            v-for="s in skins" :key="s.key"
-            class="skin-dot" :class="{ active: skin === s.key }"
-            :style="{ background: s.dot }" :title="s.name"
-            @click="setSkin(s.key)"
-          />
+  <ClientOnly>
+    <div class="cal-root" :class="skinClass" :style="skinVars">
+      <!-- ===== 顶部工具条 ===== -->
+      <header class="cal-topbar">
+        <div class="cal-brand">
+          <span class="cal-logo">📅</span>
+          <span class="cal-title">沐历 · 公共挂历</span>
         </div>
-        <button v-if="!loggedIn" class="cal-btn primary" @click="openLogin">登录</button>
-        <template v-else>
-          <button class="cal-btn ghost" @click="goMemberCenter">{{ username }}</button>
-          <button class="cal-btn ghost" @click="doLogout">退出</button>
-        </template>
-      </div>
-    </header>
-
-    <main class="cal-main">
-      <!-- ===== 左：大号时钟 + 农历信息 ===== -->
-      <section class="cal-clockpane">
-        <div class="cal-clock">{{ clock }}</div>
-        <div class="cal-goday">
-          {{ selYear }} 年 {{ selMonth }} 月 {{ selDay }} 日 · {{ weekName }}
-        </div>
-        <div class="cal-lunar">{{ primaryLine }}</div>
-        <div class="cal-badges">
-          <span class="badge">生肖 {{ lunar.zodiac }}</span>
-          <span class="badge">星座 {{ lunar.constellation }}</span>
-          <span class="badge">月相 {{ lunar.moonPhase }}</span>
-          <span class="badge term" v-if="lunar.term">节气 · {{ lunar.term }}</span>
-          <span class="badge fest" v-for="f in lunar.festivals" :key="f">{{ f }}</span>
-          <span class="badge fest" v-if="calMode === 'buddhist'" v-for="f in lunar.fotoFestivals" :key="'foto' + f">{{ f }}</span>
-          <span class="badge fest" v-if="calMode === 'taoist'" v-for="f in lunar.taoFestivals" :key="'tao' + f">{{ f }}</span>
-          <span class="badge holiday" v-if="lunar.holiday">{{ lunar.holiday }}</span>
-        </div>
-
-        <!-- ===== 月历 ===== -->
-        <div class="cal-grid-head">
-          <button class="cal-nav" @click="shiftMonth(-1)">‹</button>
-          <span class="cal-ym">{{ view.y }} 年 {{ view.m }} 月</span>
-          <button class="cal-nav" @click="shiftMonth(1)">›</button>
-          <button class="cal-btn tiny ghost" @click="goToday">今天</button>
-          <div class="cal-modes">
+        <div class="cal-tools">
+          <div class="cal-skins">
             <button
-              v-for="md in modes" :key="md.key"
-              class="mode-btn" :class="{ on: calMode === md.key }" :title="md.tip"
-              @click="setMode(md.key)"
-            >{{ md.name }}</button>
+              v-for="s in skins" :key="s.key"
+              class="skin-dot" :class="{ active: skin === s.key }"
+              :style="{ background: s.dot }" :title="s.name"
+              @click="setSkin(s.key)"
+            />
           </div>
-        </div>
-        <div class="cal-weekbar">
-          <span v-for="w in weekLabels" :key="w">{{ w }}</span>
-        </div>
-        <div class="cal-grid">
-          <div
-            v-for="cell in cells" :key="cell.key"
-            class="cal-cell"
-            :class="{
-              mute: !cell.inMonth, today: cell.isToday, sel: cell.isSelected,
-              weekend: cell.weekend,
-            }"
-            @click="selectDay(cell)"
-          >
-            <div class="cell-solar">{{ cell.day }}</div>
-            <div class="cell-lunar" :class="{ first: cell.subName === cell.subMonth }">
-              {{ cell.subName }}
-            </div>
-            <div class="cell-marks">
-              <i v-if="cell.term" class="mk mk-term" :title="cell.term">{{ cell.term.charAt(0) }}</i>
-              <i v-if="cell.festival" class="mk mk-fest" :title="cell.festival">福</i>
-              <i v-if="cell.reminders" class="mk mk-rem" :title="`${cell.reminders} 条提醒`">●</i>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ===== 右：推荐 + 提醒 ===== -->
-      <aside class="cal-side">
-        <!-- 电影推荐 -->
-        <div class="cal-card">
-          <div class="card-h"><span class="tag movie">电影</span> 今日推荐</div>
-          <div v-if="movieLoading" class="card-loading">加载中…</div>
+          <button v-if="!isLoggedIn" class="cal-btn primary" @click="goLogin">登录</button>
           <template v-else>
-            <div v-for="m in movieView?.movies || []" :key="'m' + m.rankNo" class="rec">
-              <div class="rec-title">
-                <a :href="m.doubanUrl" target="_blank" rel="noopener">{{ m.movieName }}</a>
-                <span class="score" v-if="m.doubanScore">★ {{ m.doubanScore }}</span>
-              </div>
-              <div class="rec-sub">{{ m.director }}<template v-if="m.region"> · {{ m.region }}</template> · {{ m.firstReleaseDate }}</div>
-              <div class="rec-copy">{{ m.calendarCopy || m.summary }}</div>
-              <div class="rec-anniv" v-if="m.anniversaryYears">{{ m.anniversaryYears }} 周年</div>
-            </div>
-            <div class="card-mode">{{ movieView?.message }}</div>
+            <button class="cal-btn ghost" @click="navigateTo('/user')">{{ maskAccount(name) }}</button>
+            <button class="cal-btn ghost" @click="doLogout">退出</button>
           </template>
         </div>
+      </header>
 
-        <!-- 图书推荐 -->
-        <div class="cal-card">
-          <div class="card-h"><span class="tag book">图书</span> 今日推荐</div>
-          <div v-if="bookLoading" class="card-loading">加载中…</div>
-          <template v-else>
-            <div v-for="b in bookView?.books || []" :key="'b' + b.rankNo" class="rec">
-              <div class="rec-title">
-                <a :href="b.doubanUrl" target="_blank" rel="noopener">{{ b.bookName }}</a>
-                <span class="score" v-if="b.doubanScore">★ {{ b.doubanScore }}</span>
-              </div>
-              <div class="rec-sub">{{ b.author }}<template v-if="b.region"> · {{ b.region }}</template> · {{ b.firstPublishDate }}</div>
-              <div class="rec-copy">{{ b.calendarCopy || b.summary }}</div>
-              <div class="rec-anniv" v-if="b.anniversaryYears">{{ b.anniversaryYears }} 周年</div>
+      <main class="cal-main">
+        <!-- ===== 左：大号时钟 + 农历信息 ===== -->
+        <section class="cal-clockpane">
+          <div class="cal-clock">{{ clock }}</div>
+          <div class="cal-goday">{{ sel.y }} 年 {{ sel.m }} 月 {{ sel.d }} 日 · {{ weekName }}</div>
+          <div class="cal-lunar">{{ primaryLine }}</div>
+          <div class="cal-badges">
+            <span class="badge">生肖 {{ lunar.zodiac }}</span>
+            <span class="badge">星座 {{ lunar.constellation }}</span>
+            <span class="badge">月相 {{ lunar.moonPhase }}</span>
+            <span class="badge term" v-if="lunar.term">节气 · {{ lunar.term }}</span>
+            <span class="badge fest" v-for="f in lunar.festivals" :key="f">{{ f }}</span>
+            <span class="badge fest" v-if="calMode === 'buddhist'" v-for="f in lunar.fotoFestivals" :key="'foto' + f">{{ f }}</span>
+            <span class="badge fest" v-if="calMode === 'taoist'" v-for="f in lunar.taoFestivals" :key="'tao' + f">{{ f }}</span>
+            <span class="badge holiday" v-if="lunar.holiday">{{ lunar.holiday }}</span>
+          </div>
+
+          <!-- ===== 月历 ===== -->
+          <div class="cal-grid-head">
+            <button class="cal-nav" @click="shiftMonth(-1)">‹</button>
+            <span class="cal-ym">{{ view.y }} 年 {{ view.m }} 月</span>
+            <button class="cal-nav" @click="shiftMonth(1)">›</button>
+            <button class="cal-btn tiny ghost" @click="goToday">今天</button>
+            <div class="cal-modes">
+              <button
+                v-for="md in modes" :key="md.key"
+                class="mode-btn" :class="{ on: calMode === md.key }" :title="md.tip"
+                @click="setMode(md.key)"
+              >{{ md.name }}</button>
             </div>
-            <div class="card-mode">{{ bookView?.message }}</div>
-          </template>
-        </div>
+          </div>
+          <div class="cal-weekbar">
+            <span v-for="w in weekLabels" :key="w">{{ w }}</span>
+          </div>
+          <div class="cal-grid">
+            <div
+              v-for="cell in cells" :key="cell.key"
+              class="cal-cell"
+              :class="{ mute: !cell.inMonth, today: cell.isToday, sel: cell.isSelected, weekend: cell.weekend }"
+              @click="selectDay(cell)"
+            >
+              <div class="cell-solar">{{ cell.day }}</div>
+              <div class="cell-lunar" :class="{ first: cell.subName === cell.subMonth }">{{ cell.subName }}</div>
+              <div class="cell-marks">
+                <i v-if="cell.term" class="mk mk-term" :title="cell.term">{{ cell.term.charAt(0) }}</i>
+                <i v-if="cell.festival" class="mk mk-fest" :title="cell.festival">福</i>
+                <i v-if="cell.reminders" class="mk mk-rem" :title="`${cell.reminders} 条提醒`">●</i>
+              </div>
+            </div>
+          </div>
+        </section>
 
-        <!-- 提醒 -->
-        <div class="cal-card">
-          <div class="card-h">
-            <span class="tag rem">提醒</span> 我的日程
-            <button v-if="loggedIn" class="cal-btn tiny primary" @click="openCreate">＋ 新增</button>
-          </div>
-          <div v-if="!loggedIn" class="card-login-tip">
-            <a class="link" @click="openLogin">登录 / 注册</a> 后可为任意日期自定义提醒时间。
-          </div>
-          <div v-else-if="!dayReminders.length" class="card-empty">这一天还没有提醒</div>
-          <ul v-else class="rem-list">
-            <li v-for="r in dayReminders" :key="r.id" class="rem-item" :class="{ done: r.done === 1 }">
-              <label class="rem-check">
-                <input type="checkbox" :checked="r.done === 1" @change="toggle(r)" />
-              </label>
-              <div class="rem-body">
-                <div class="rem-title">
-                  <i class="rem-color" :style="{ background: r.color || 'var(--cal-accent)' }" />
-                  {{ r.title }}
-                  <span class="rem-time" v-if="r.remindTime">{{ fmtTime(r.remindTime) }}</span>
-                  <span class="rem-repeat" v-if="r.repeatType && r.repeatType !== 'NONE'">{{ repeatName(r.repeatType) }}</span>
+        <!-- ===== 右：推荐 + 提醒 ===== -->
+        <aside class="cal-side">
+          <div class="cal-card">
+            <div class="card-h"><span class="tag movie">电影</span> 今日推荐</div>
+            <div v-if="movieLoading" class="card-loading">加载中…</div>
+            <template v-else>
+              <div v-for="m in movieView?.movies || []" :key="'m' + m.rankNo" class="rec">
+                <div class="rec-title">
+                  <a :href="m.doubanUrl" target="_blank" rel="noopener">{{ m.movieName }}</a>
+                  <span class="score" v-if="m.doubanScore">★ {{ m.doubanScore }}</span>
                 </div>
-                <div class="rem-content" v-if="r.content">{{ r.content }}</div>
+                <div class="rec-sub">{{ m.director }}<template v-if="m.region"> · {{ m.region }}</template> · {{ m.firstReleaseDate }}</div>
+                <div class="rec-copy">{{ m.calendarCopy || m.summary }}</div>
+                <div class="rec-anniv" v-if="m.anniversaryYears">{{ m.anniversaryYears }} 周年</div>
               </div>
-              <div class="rem-ops">
-                <button class="op" @click="openEdit(r)">编辑</button>
-                <button class="op danger" @click="remove(r)">删除</button>
-              </div>
-            </li>
-          </ul>
-        </div>
-      </aside>
-    </main>
+              <div class="card-mode">{{ movieView?.message }}</div>
+            </template>
+          </div>
 
-    <!-- ===== 提醒编辑弹窗 ===== -->
-    <el-dialog v-model="dialogVisible" :title="editing ? '编辑提醒' : '新增提醒'" width="440px" append-to-body>
-      <el-form label-width="80px">
-        <el-form-item label="标题">
-          <el-input v-model="form.title" maxlength="60" placeholder="要提醒我什么？" />
-        </el-form-item>
-        <el-form-item label="日期">
-          <el-date-picker v-model="form.remindDate" type="date" value-format="YYYY-MM-DD" placeholder="选择日期" style="width: 100%" />
-        </el-form-item>
-        <el-form-item label="时间">
-          <el-time-picker v-model="form.remindTime" value-format="YYYY-MM-DD HH:mm:ss" format="HH:mm" placeholder="可选具体时刻" style="width: 100%" />
-        </el-form-item>
-        <el-form-item label="重复">
-          <el-select v-model="form.repeatType" style="width: 100%">
-            <el-option v-for="(label, val) in repeatMap" :key="val" :label="label" :value="val" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="颜色">
-          <el-color-picker v-model="form.color" :predefine="presetColors" />
-        </el-form-item>
-        <el-form-item label="备注">
-          <el-input v-model="form.content" type="textarea" :rows="2" maxlength="200" show-word-limit placeholder="补充说明（可选）" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="submitForm">保存</el-button>
-      </template>
-    </el-dialog>
-  </div>
+          <div class="cal-card">
+            <div class="card-h"><span class="tag book">图书</span> 今日推荐</div>
+            <div v-if="bookLoading" class="card-loading">加载中…</div>
+            <template v-else>
+              <div v-for="b in bookView?.books || []" :key="'b' + b.rankNo" class="rec">
+                <div class="rec-title">
+                  <a :href="b.doubanUrl" target="_blank" rel="noopener">{{ b.bookName }}</a>
+                  <span class="score" v-if="b.doubanScore">★ {{ b.doubanScore }}</span>
+                </div>
+                <div class="rec-sub">{{ b.author }}<template v-if="b.region"> · {{ b.region }}</template> · {{ b.firstPublishDate }}</div>
+                <div class="rec-copy">{{ b.calendarCopy || b.summary }}</div>
+                <div class="rec-anniv" v-if="b.anniversaryYears">{{ b.anniversaryYears }} 周年</div>
+              </div>
+              <div class="card-mode">{{ bookView?.message }}</div>
+            </template>
+          </div>
+
+          <div class="cal-card">
+            <div class="card-h">
+              <span class="tag rem">提醒</span> 我的日程
+              <button v-if="isLoggedIn" class="cal-btn tiny primary" @click="openCreate">＋ 新增</button>
+            </div>
+            <div v-if="!isLoggedIn" class="card-login-tip">
+              <a class="link" @click="goLogin">登录 / 注册</a> 后可为任意日期自定义提醒时间。
+            </div>
+            <div v-else-if="!dayReminders.length" class="card-empty">这一天还没有提醒</div>
+            <ul v-else class="rem-list">
+              <li v-for="r in dayReminders" :key="r.id" class="rem-item" :class="{ done: r.done === 1 }">
+                <label class="rem-check">
+                  <input type="checkbox" :checked="r.done === 1" @change="toggle(r)" />
+                </label>
+                <div class="rem-body">
+                  <div class="rem-title">
+                    <i class="rem-color" :style="{ background: r.color || 'var(--cal-accent)' }" />
+                    {{ r.title }}
+                    <span class="rem-time" v-if="r.remindTime">{{ fmtTime(r.remindTime) }}</span>
+                    <span class="rem-repeat" v-if="r.repeatType && r.repeatType !== 'NONE'">{{ repeatName(r.repeatType) }}</span>
+                  </div>
+                  <div class="rem-content" v-if="r.content">{{ r.content }}</div>
+                </div>
+                <div class="rem-ops">
+                  <button class="op" @click="openEdit(r)">编辑</button>
+                  <button class="op danger" @click="remove(r)">删除</button>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </aside>
+      </main>
+
+      <!-- ===== 提醒编辑弹窗(Vant 化) ===== -->
+      <van-dialog
+        v-model:show="dialogVisible" :title="editing ? '编辑提醒' : '新增提醒'"
+        show-cancel-button confirm-button-text="保存" @confirm="submitForm"
+      >
+        <div class="rem-form">
+          <van-field v-model="form.title" label="标题" maxlength="60" placeholder="要提醒我什么？" />
+          <van-field
+            :model-value="form.remindDate" label="日期" readonly is-link
+            placeholder="选择日期" @click="calShow = true"
+          />
+          <van-field v-model="form.remindTime" label="时间" placeholder="HH:mm, 可选" maxlength="5" />
+          <van-field label="重复">
+            <template #input>
+              <div class="rep-opts">
+                <button
+                  v-for="(label, val) in repeatMap" :key="val"
+                  class="rep-btn" :class="{ on: form.repeatType === val }"
+                  @click="form.repeatType = val as ReminderRepeat"
+                >{{ label }}</button>
+              </div>
+            </template>
+          </van-field>
+          <van-field label="颜色">
+            <template #input>
+              <div class="color-opts">
+                <button
+                  v-for="c in presetColors" :key="c"
+                  class="color-dot" :class="{ on: form.color === c }"
+                  :style="{ background: c }" @click="form.color = c"
+                />
+              </div>
+            </template>
+          </van-field>
+          <van-field v-model="form.content" label="备注" type="textarea" rows="2" maxlength="200" show-word-limit placeholder="补充说明（可选）" />
+        </div>
+      </van-dialog>
+
+      <!-- 日期选择: poppable=false 才能在自控 popup 内平铺渲染 -->
+      <van-popup v-model:show="calShow" position="bottom" round :style="{ height: '60%' }">
+        <van-calendar :poppable="false" :show-confirm="false" :min-date="calMinDate" :max-date="calMaxDate" @confirm="onPickDate" />
+      </van-popup>
+
+      <AppTabBar />
+    </div>
+    <template #fallback>
+      <div class="cal-fallback"><van-loading type="spinner" vertical>挂历加载中…</van-loading></div>
+    </template>
+  </ClientOnly>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, onBeforeUnmount, watch } from 'vue'
-import { useRouter } from 'vue-router'
-import { MateMessage } from '@matecloud/ui'
-import { calendarApi, memberAuthApi, clearMemberSession } from '@matecloud/core'
-import type { MovieOfDayView, BookOfDayView, CalendarReminder, ReminderCommand, ReminderRepeat } from '@matecloud/core'
-import { ElMessageBox } from 'element-plus'
+// 公共挂历页: 由 apps/admin views/calendar/Calendar.vue 迁移而来。
+// 差异: Element Plus → Vant; localStorage 会员态 → cookie(useMemberSession);
+// calendarApi(core axios) → useApi($fetch, authHeader 自动带 member token)。
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { showConfirmDialog, showToast } from 'vant'
+import { navigateTo } from '#app'
+import { maskAccount } from '~/utils/fmt'
+import type { CalendarReminder, ReminderCommand, ReminderRepeat } from '@matecloud/core'
+import type { CalendarOfDay } from '~/composables/useApi'
 import { SolarDay, LegalHoliday } from 'tyme4ts'
 import { Solar as LnSolar } from 'lunar-javascript'
 
-const router = useRouter()
+useSeoMeta({ title: '公共挂历 · 沐历 | 公文库', robots: 'noindex' })
 
-// ── 登录态（公共挂历页 = C 端会员会话, 与后台 admin mate_token 隔离）──
-const MEMBER_TOKEN_KEY = 'mate_member_token'
-const MEMBER_NAME_KEY = 'mate_member_name'
-const loggedIn = ref(false)
-const username = ref('')
-function refreshLogin() {
-  loggedIn.value = !!localStorage.getItem(MEMBER_TOKEN_KEY)
-  username.value = localStorage.getItem(MEMBER_NAME_KEY) || '我的'
-}
+const api = useApi()
+const { isLoggedIn, name, clear } = useMemberSession()
 
-// ── 会员登录/注册/个人中心: 统一跳转独立 C 端页 ──
-function openLogin() {
-  router.push({ path: '/member/login', query: { redirect: '/calendar' } })
-}
-function goMemberCenter() {
-  router.push('/member/me')
+function goLogin() {
+  navigateTo('/login?redirect=' + encodeURIComponent('/calendar'))
 }
 async function doLogout() {
-  try { await memberAuthApi.logout() } catch { /* 会话已失效也继续本地清理 */ }
-  clearMemberSession()
+  try { await api.memberLogout() } catch { /* 会话已失效也继续本地清理 */ }
+  clear()
   reminders.value = []
   buildDayCount([])
-  refreshLogin()
-  MateMessage.success('已退出登录')
+  showToast('已退出登录')
 }
 
 // ── 时钟 ──
 const clock = ref('')
-let timer: number | undefined
+let timer: ReturnType<typeof setInterval> | undefined
 function tick() {
   const n = new Date()
   clock.value = [n.getHours(), n.getMinutes(), n.getSeconds()]
     .map((x) => String(x).padStart(2, '0')).join(':')
 }
 
-// ── 皮肤 ──
+// ── 皮肤(SSR 无 localStorage, 客户端 onMounted 恢复) ──
 const skins = [
   { key: 'dawn', name: '破晓', dot: 'linear-gradient(135deg,#ffd6a5,#ff8fab)' },
   { key: 'forest', name: '山林', dot: 'linear-gradient(135deg,#95d5b2,#2d6a4f)' },
@@ -241,12 +242,9 @@ const skins = [
   { key: 'dusk', name: '暮色', dot: 'linear-gradient(135deg,#b79cf7,#5b21b6)' },
   { key: 'plain', name: '素白', dot: 'linear-gradient(135deg,#f8f9fa,#ced4da)' },
 ]
-const skin = ref(localStorage.getItem('mate_calendar_skin') || 'dawn')
+const skin = ref('dawn')
 const skinClass = computed(() => `skin-${skin.value}`)
-const skinVars = computed(() => {
-  const s = skin.value
-  return { '--cal-accent': accentOf(s) }
-})
+const skinVars = computed(() => ({ '--cal-accent': accentOf(skin.value) }))
 function accentOf(s: string) {
   return ({ dawn: '#e06a8b', forest: '#2d6a4f', ocean: '#0077b6', dusk: '#6d28d9', plain: '#495057' } as Record<string, string>)[s] || '#e06a8b'
 }
@@ -260,9 +258,6 @@ const weekLabels = ['日', '一', '二', '三', '四', '五', '六']
 const today = new Date()
 const sel = reactive({ y: today.getFullYear(), m: today.getMonth() + 1, d: today.getDate() })
 const view = reactive({ y: today.getFullYear(), m: today.getMonth() + 1 })
-const selYear = computed(() => sel.y)
-const selMonth = computed(() => sel.m)
-const selDay = computed(() => sel.d)
 
 // ── tyme 计算（选中日详情）──
 function safe(fn: () => string, fb = ''): string {
@@ -280,7 +275,7 @@ const modes = [
   { key: 'taoist', name: '道历', tip: '道历(黄帝纪元, lunar 库 Tao)' },
 ] as const
 type ModeKey = typeof modes[number]['key']
-const calMode = ref<ModeKey>((localStorage.getItem('mate_calendar_mode') as ModeKey) || 'lunar')
+const calMode = ref<ModeKey>('lunar')
 function setMode(k: ModeKey) {
   calMode.value = k
   localStorage.setItem('mate_calendar_mode', k)
@@ -456,23 +451,19 @@ function goToday() {
   computeLunar(); loadRecommend(); loadMonthReminders()
 }
 
-// ── 推荐 ──
-const movieView = ref<MovieOfDayView | null>(null)
-const bookView = ref<BookOfDayView | null>(null)
+// ── 推荐(useApi 已解包 data) ──
+const movieView = ref<CalendarOfDay | null>(null)
+const bookView = ref<CalendarOfDay | null>(null)
 const movieLoading = ref(false)
 const bookLoading = ref(false)
 async function loadRecommend() {
   const date = selKey()
   movieLoading.value = true; bookLoading.value = true
-  try {
-    const r = await calendarApi.movieToday(date)
-    movieView.value = r.data
-  } catch (e: any) { movieView.value = null; if (e?.code !== 'NETWORK') MateMessage.warning('电影推荐加载失败') }
+  try { movieView.value = await api.calendarMovie(date) }
+  catch { movieView.value = null; showToast('电影推荐加载失败') }
   finally { movieLoading.value = false }
-  try {
-    const r = await calendarApi.bookToday(date)
-    bookView.value = r.data
-  } catch (e: any) { bookView.value = null }
+  try { bookView.value = await api.calendarBook(date) }
+  catch { bookView.value = null }
   finally { bookLoading.value = false }
 }
 
@@ -489,21 +480,28 @@ function buildDayCount(list: CalendarReminder[]) {
 }
 
 async function loadMonthReminders() {
-  if (!loggedIn.value) { reminders.value = []; buildDayCount([]); return }
-  try {
-    const r = await calendarApi.listReminders({ year: view.y, month: view.m })
-    reminders.value = r.data || []
-  } catch { reminders.value = [] }
+  if (!isLoggedIn.value) { reminders.value = []; buildDayCount([]); return }
+  try { reminders.value = await api.reminderList(view.y, view.m) || [] }
+  catch { reminders.value = [] }
   buildDayCount(reminders.value)
 }
 
-// ── 提醒编辑 ──
+// ── 提醒编辑(van-dialog + van-calendar) ──
 const dialogVisible = ref(false)
+const calShow = ref(false)
+const calMinDate = new Date(today.getFullYear() - 1, 0, 1)
+const calMaxDate = new Date(today.getFullYear() + 1, 11, 31)
 const editing = ref<CalendarReminder | null>(null)
 const saving = ref(false)
 const presetColors = ['#e06a8b', '#2d6a4f', '#0077b6', '#6d28d9', '#f59e0b', '#ef4444']
-const form = reactive<ReminderCommand & { id?: string }>({ title: '', content: '', remindDate: selKey(), remindTime: '', repeatType: 'NONE', color: '#e06a8b' })
+// 表单态用纯 string(van-field 不接受 null); 提交时再转 ReminderCommand
+interface RemForm { title: string; content: string; remindDate: string; remindTime: string; repeatType: ReminderRepeat; color: string }
+const form = reactive<RemForm>({ title: '', content: '', remindDate: selKey(), remindTime: '', repeatType: 'NONE', color: '#e06a8b' })
 
+function onPickDate(d: Date) {
+  form.remindDate = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+  calShow.value = false
+}
 function openCreate() {
   editing.value = null
   form.title = ''; form.content = ''; form.remindDate = selKey(); form.remindTime = ''; form.repeatType = 'NONE'; form.color = '#e06a8b'
@@ -512,31 +510,34 @@ function openCreate() {
 function openEdit(r: CalendarReminder) {
   editing.value = r
   form.title = r.title; form.content = r.content || ''; form.remindDate = r.remindDate
-  form.remindTime = r.remindTime ? r.remindTime.replace('T', ' ').slice(0, 19) : ''
+  form.remindTime = r.remindTime ? r.remindTime.replace('T', ' ').slice(11, 16) : ''
   form.repeatType = r.repeatType || 'NONE'; form.color = r.color || '#e06a8b'
   dialogVisible.value = true
 }
 async function submitForm() {
-  if (!form.title.trim()) { MateMessage.warning('请填写标题'); return }
-  if (!form.remindDate) { MateMessage.warning('请选择日期'); return }
+  if (!form.title.trim()) { showToast('请填写标题'); return }
+  if (!form.remindDate) { showToast('请选择日期'); return }
+  if (form.remindTime && !/^\d{1,2}:\d{2}$/.test(form.remindTime)) { showToast('时间格式为 HH:mm'); return }
   saving.value = true
   try {
-    const payload: ReminderCommand = { title: form.title.trim(), content: form.content || null, remindDate: form.remindDate, remindTime: form.remindTime || null, repeatType: form.repeatType || 'NONE', color: form.color || null }
-    if (editing.value) await calendarApi.updateReminder(editing.value.id, payload)
-    else await calendarApi.createReminder(payload)
-    MateMessage.success('已保存')
-    dialogVisible.value = false
+    const hhmm = form.remindTime && /^\d{1,2}:\d{2}$/.test(form.remindTime)
+      ? `${form.remindDate} ${form.remindTime.padStart(5, '0')}:00` : null
+    const payload: ReminderCommand = { title: form.title.trim(), content: form.content || null, remindDate: form.remindDate, remindTime: hhmm, repeatType: form.repeatType || 'NONE', color: form.color || null }
+    if (editing.value) await api.reminderUpdate(editing.value.id, payload)
+    else await api.reminderCreate(payload)
+    showToast('已保存')
     await loadMonthReminders()
-  } catch (e: any) { MateMessage.error(e?.msg || '保存失败') }
+  } catch (e: any) { showToast(e?.message || '保存失败') }
   finally { saving.value = false }
 }
 async function toggle(r: CalendarReminder) {
-  try { await calendarApi.toggleReminder(r.id); await loadMonthReminders() } catch (e: any) { MateMessage.error(e?.msg || '操作失败') }
+  try { await api.reminderToggle(r.id); await loadMonthReminders() }
+  catch (e: any) { showToast(e?.message || '操作失败') }
 }
 async function remove(r: CalendarReminder) {
   try {
-    await ElMessageBox.confirm(`删除提醒「${r.title}」？`, '提示', { type: 'warning' })
-    await calendarApi.deleteReminder(r.id)
+    await showConfirmDialog({ title: '提示', message: `删除提醒「${r.title}」？` })
+    await api.reminderDelete(r.id)
     await loadMonthReminders()
   } catch { /* cancel */ }
 }
@@ -544,12 +545,15 @@ function fmtTime(t: string) { return t.replace('T', ' ').slice(11, 16) }
 
 // ── 生命周期 ──
 onMounted(() => {
-  tick(); timer = window.setInterval(tick, 1000)
-  refreshLogin()
+  tick(); timer = setInterval(tick, 1000)
+  const savedSkin = localStorage.getItem('mate_calendar_skin')
+  if (savedSkin) skin.value = savedSkin
+  const savedMode = localStorage.getItem('mate_calendar_mode') as ModeKey | null
+  if (savedMode) calMode.value = savedMode
   computeLunar(); loadRecommend(); loadMonthReminders()
 })
 onBeforeUnmount(() => { if (timer) clearInterval(timer) })
-watch(loggedIn, () => loadMonthReminders())
+watch(isLoggedIn, () => loadMonthReminders())
 </script>
 
 <style scoped>
@@ -557,10 +561,11 @@ watch(loggedIn, () => loadMonthReminders())
   --cal-bg1: #1a1a2e; --cal-fg: #eaeaea;
   min-height: 100vh; color: var(--cal-fg);
   background: linear-gradient(135deg, var(--cal-g1), var(--cal-g2));
-  background-attachment: fixed; padding: 20px clamp(16px, 4vw, 48px);
+  background-attachment: fixed; padding: 20px clamp(16px, 4vw, 48px) 80px;
   box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   transition: background .5s;
 }
+.cal-fallback { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #1a1a2e; }
 /* 皮肤变量 */
 .skin-dawn  { --cal-g1:#2b1a2e; --cal-g2:#5a2b46; --cal-panel:rgba(255,255,255,.08); --cal-line:rgba(255,255,255,.14); }
 .skin-forest{ --cal-g1:#0f2318; --cal-g2:#1f4d38; --cal-panel:rgba(255,255,255,.08); --cal-line:rgba(255,255,255,.14); }
@@ -649,4 +654,13 @@ watch(loggedIn, () => loadMonthReminders())
 .rem-ops { display:flex; gap:6px; }
 .op { background:none; border:none; color:var(--cal-fg); opacity:.7; cursor:pointer; font-size:12px; }
 .op:hover { opacity:1; } .op.danger { color:#ff9db0; }
+
+/* 提醒弹窗表单(van-dialog 内为浅色面板) */
+.rem-form { padding:8px 4px 16px; }
+.rep-opts { display:flex; flex-wrap:wrap; gap:6px; }
+.rep-btn { border:1px solid #dcdee0; background:#fff; color:#646566; border-radius:999px; padding:3px 10px; font-size:12px; cursor:pointer; }
+.rep-btn.on { background:#1677ff; border-color:#1677ff; color:#fff; }
+.color-opts { display:flex; gap:8px; }
+.color-dot { width:22px; height:22px; border-radius:50%; border:2px solid transparent; cursor:pointer; }
+.color-dot.on { border-color:#323233; transform:scale(1.15); }
 </style>

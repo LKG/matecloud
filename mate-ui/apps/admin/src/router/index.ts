@@ -24,13 +24,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/dev/ComponentsGallery.vue'),
     meta: { requiresAuth: false },
   },
-  {
-    // 公共挂历页: 全屏无侧边栏, 允许匿名浏览(登录后才有自定义提醒)
-    path: '/calendar',
-    name: 'PublicCalendar',
-    component: () => import('@/views/calendar/Calendar.vue'),
-    meta: { requiresAuth: false },
-  },
+  // 公共挂历页已迁至会员端 mate-app-ui(/calendar), admin 不再承载
   // ---- C 端会员页(独立 member 会话, 不走后台 admin 登录态) ----
   {
     path: '/member/login',

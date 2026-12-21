@@ -56,6 +56,7 @@
 import { onBeforeUnmount, reactive, ref } from 'vue'
 import { showToast } from 'vant'
 import SliderCaptcha from '~/components/SliderCaptcha.vue'
+import { maskAccount } from '~/utils/fmt'
 
 useSeoMeta({
   title: '会员注册 | 公文库',
@@ -110,7 +111,7 @@ async function onCaptchaVerified(captchaVerification: string) {
       captchaVerification,
     })
     save(d)
-    showToast(`注册成功，账号：${d?.member?.username || ''}`)
+    showToast(`注册成功，账号：${maskAccount(d?.member?.username)}`)
     const redirect = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/') ? route.query.redirect : '/user'
     router.replace(redirect)
   } catch (e: any) {

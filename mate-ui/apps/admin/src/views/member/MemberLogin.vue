@@ -35,7 +35,6 @@
       </div>
 
       <div class="mc-foot">
-        <el-link :underline="false" class="mc-link" @click="router.push('/calendar')">返回挂历</el-link>
       </div>
     </div>
 
@@ -79,7 +78,7 @@ const formRef = ref<FormInstance>()
 const loading = ref(false)
 const form = reactive({ account: '', password: '', remember: false })
 
-/** 登录成功后的落地页: 优先 redirect(挂历深链), 否则个人中心。 */
+/** 登录成功后的落地页: 优先 redirect(深链), 否则个人中心。 */
 function targetAfterLogin(): string {
   const redirect = route.query.redirect as string | undefined
   return redirect && redirect.startsWith('/') ? redirect : '/member/me'

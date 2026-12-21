@@ -7,13 +7,12 @@
         <div class="mc-hero-info">
           <div class="mc-hero-name">{{ member?.nickname || member?.username || '会员' }}</div>
           <div class="mc-hero-sub">
-            账号 {{ member?.username || '-' }} · NO.{{ member?.memberNo || '-' }}
+            账号 {{ maskAccount(member?.username) }} · NO.{{ member?.memberNo || '-' }}
             <el-tag v-if="member?.levelName" size="small" effect="light" class="mc-level">{{ member.levelName }}</el-tag>
             <el-tag v-if="member?.isVip" size="small" type="warning" effect="light">VIP</el-tag>
           </div>
         </div>
         <div class="mc-hero-actions">
-          <el-button size="small" @click="router.push('/calendar')">返回挂历</el-button>
           <el-button size="small" type="danger" plain @click="doLogout">退出登录</el-button>
         </div>
       </div>
@@ -81,7 +80,7 @@
           </el-form>
 
           <el-descriptions :column="1" size="small" class="mc-desc" border>
-            <el-descriptions-item label="手机号">{{ member?.mobile || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="手机号">{{ maskMobile(member?.mobile) }}</el-descriptions-item>
             <el-descriptions-item label="注册渠道">{{ member?.channel || member?.registerSource || '-' }}</el-descriptions-item>
             <el-descriptions-item label="推荐人">{{ member?.referee || '-' }}</el-descriptions-item>
             <el-descriptions-item label="上次登录">{{ member?.lastLoginAt || '-' }}</el-descriptions-item>
@@ -107,6 +106,19 @@ defineOptions({ name: 'MemberCenterView' })
 const router = useRouter()
 const loading = ref(false)
 const member = ref<Member | null>(null)
+
+// 展示脱敏: 手机号 138****6248 / 账号前3后2中间打码
+function maskMobile(v?: string | null): string {
+  if (!v) return '-'
+  const s = String(v).trim()
+  return s.length >= 7 ? `${s.slice(0, 3)}****${s.slice(-4)}` : s
+}
+function maskAccount(v?: string | null): string {
+  if (!v) return '-'
+  const s = String(v).trim()
+  if (s.length <= 3) return `${s[0]}**`
+  return `${s.slice(0, 3)}****${s.slice(-2)}`
+}
 
 const signedToday = computed(() => {
   const today = new Date()

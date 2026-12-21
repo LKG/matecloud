@@ -18,6 +18,21 @@ export function fmtDate(v?: string, withTime = true): string {
   return withTime ? s.slice(5, 16) : s.slice(0, 10)
 }
 
+/** 手机号脱敏: 13832516248 → 138****6248 */
+export function maskMobile(v?: string | null): string {
+  if (!v) return '-'
+  const s = String(v).trim()
+  return s.length >= 7 ? `${s.slice(0, 3)}****${s.slice(-4)}` : s
+}
+
+/** 账号脱敏: 保留前3后2, 中间打码(q_13832516248 → q_1****48) */
+export function maskAccount(v?: string | null): string {
+  if (!v) return '-'
+  const s = String(v).trim()
+  if (s.length <= 3) return `${s[0]}**`
+  return `${s.slice(0, 3)}****${s.slice(-2)}`
+}
+
 /** 券面额文案: 满减 "¥20" / 折扣 "8.5折" */
 export function couponAmountText(couponType?: number, discount?: number): string {
   return couponType === 2 ? `${discount}折` : `¥${discount}`
