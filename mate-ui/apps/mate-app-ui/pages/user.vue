@@ -12,8 +12,8 @@
           <div class="pf-name">{{ member.nickname || member.username || '会员' }}</div>
           <div class="pf-sub">账号 {{ maskAccount(member.username) }}</div>
         </div>
-        <van-tag v-if="member.isVip === 1" type="warning" round>VIP 至 {{ fmtDate(member.vipExpireAt, false) }}</van-tag>
-        <van-tag v-else plain round>去开通</van-tag>
+        <van-tag v-if="member.isVip === 1" type="warning" round @click="navigateTo('/plans')">VIP 至 {{ fmtDate(member.vipExpireAt, false) }}</van-tag>
+        <van-tag v-else plain round color="#1677ff" style="color:#1677ff" @click="navigateTo('/plans')">去开通</van-tag>
       </div>
 
       <div class="card stat-row">
@@ -23,8 +23,9 @@
         <div class="stat"><b>{{ member.totalSignDays ?? 0 }}</b><span>累计签到</span></div>
       </div>
 
-      <!-- 收敛入口: 订单/优惠券/挂历/资料/密码统一从个人中心进 -->
+      <!-- 收敛入口: 套餐/订单/优惠券/挂历/资料/密码统一从个人中心进 -->
       <div class="card entry-card">
+        <van-cell title="会员套餐" icon="diamond-o" is-link @click="navigateTo('/plans')" />
         <van-cell title="我的订单" icon="orders-o" is-link @click="navigateTo('/orders')" />
         <van-cell title="优惠券包" icon="coupon-o" is-link @click="navigateTo('/coupons')" />
         <van-cell title="公共挂历" icon="calendar-o" is-link @click="navigateTo('/calendar')" />

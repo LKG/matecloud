@@ -27,6 +27,7 @@
           <div class="vh-btns">
             <van-button round color="#1677ff" size="small" @click="navigateTo('/login')">登录</van-button>
             <van-button round plain color="#1677ff" size="small" @click="navigateTo('/register')">免费注册</van-button>
+            <van-button round plain color="#1677ff" size="small" icon="diamond-o" @click="navigateTo('/plans')">会员套餐</van-button>
           </div>
         </div>
       </template>
@@ -35,9 +36,8 @@
     <!-- gotab 风: 月历签到卡(签到日高亮) -->
     <SignInCalendar @signed="loadMember" />
 
-    <!-- 商品类型过滤: 会员套餐 / 虚拟商品 / 实物商品 -->
+    <!-- 商品类型过滤: 虚拟 / 实物(会员套餐已抽到 /plans 独立页) -->
     <van-tabs v-model:active="activeType" class="shop-tabs" line-width="20px" @change="refresh()">
-      <van-tab :name="1" title="会员套餐" />
       <van-tab :name="2" title="虚拟商品" />
       <van-tab :name="3" title="实物商品" />
     </van-tabs>
@@ -63,7 +63,7 @@
       </div>
       <div class="pkg-actions">
         <van-button size="small" round plain color="#1677ff" @click="navigateTo(`/product/${p.id}`)">详情</van-button>
-        <van-button size="small" round color="#1677ff" :loading="buying === p.id" @click="quickBuy(p.id)">{{ p.type === 1 ? '立即开通' : '立即购买' }}</van-button>
+        <van-button size="small" round color="#1677ff" :loading="buying === p.id" @click="quickBuy(p.id)">立即购买</van-button>
       </div>
     </div>
     <div v-if="!pending && !products?.length" class="empty-tip">暂无在售商品</div>
@@ -82,11 +82,9 @@ import { fmtDate, parseBenefits } from '~/utils/fmt'
 // SSR 拉取公开套餐列表 → 首屏 HTML 含商品内容, 利于收录
 const api = useApi()
 const { isLoggedIn, name } = useMemberSession()
-const activeType = ref(1)
-const sectionTitle = computed(() => activeType.value === 1 ? '开通会员' : activeType.value === 2 ? '虚拟商品' : '实物商品')
-const sectionSub = computed(() => activeType.value === 1
-  ? '选择套餐在线开通，支付后立即生效（当前为模拟支付）'
-  : activeType.value === 2 ? '数字内容在线交付，支付后立即生效' : '实物周边预售，下单后客服跟进发货')
+const activeType = ref(2)
+const sectionTitle = computed(() => activeType.value === 2 ? '虚拟商品' : '实物商品')
+const sectionSub = computed(() => activeType.value === 2 ? '数字内容在线交付，支付后立即生效' : '实物周边预售，下单后客服跟进发货')
 
 // SSR 拉取当前类型商品列表 → 首屏 HTML 含商品内容, 利于收录
 const { data: products, pending, refresh } = await useAsyncData('shop-products', () => api.products(activeType.value).catch(() => [] as ShopProduct[]))
@@ -117,11 +115,11 @@ async function quickBuy(productId: string) {
     const order = await api.orderCreate({ items: [{ productId, quantity: 1 }] })
     await showConfirmDialog({
       title: '确认支付',
-      message: `订单号 ${order.orderNo}\n应付 ¥${order.payAmount}（模拟支付，点击确认后即完成开通）`,
+      message: `订单号 ${order.orderNo}\n应付 ¥${order.payAmount}（模拟支付）`,
       confirmButtonText: '立即支付',
     })
     const paid = await api.orderPay(order.orderId)
-    showToast(paid.status === 2 ? '支付成功，会员已开通' : '支付成功')
+    showToast(paid.status === 2 ? '支付成功' : '支付成功, 等待发货')
     loadMember()
   } catch (e: any) {
     if (e !== 'cancel' && e?.message) showToast(e.message)
