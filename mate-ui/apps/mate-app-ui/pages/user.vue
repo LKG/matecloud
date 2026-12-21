@@ -23,37 +23,13 @@
         <div class="stat"><b>{{ member.totalSignDays ?? 0 }}</b><span>累计签到</span></div>
       </div>
 
-      <!-- 收敛入口: 订单/优惠券/挂历统一从个人中心进 -->
+      <!-- 收敛入口: 订单/优惠券/挂历/资料/密码统一从个人中心进 -->
       <div class="card entry-card">
         <van-cell title="我的订单" icon="orders-o" is-link @click="navigateTo('/orders')" />
         <van-cell title="优惠券包" icon="coupon-o" is-link @click="navigateTo('/coupons')" />
         <van-cell title="公共挂历" icon="calendar-o" is-link @click="navigateTo('/calendar')" />
-      </div>
-
-      <div class="card">
-        <div class="blk-title">基础资料</div>
-        <van-form @submit="saveProfile">
-          <van-cell-group inset>
-            <van-field v-model="profile.nickname" label="昵称" placeholder="昵称" />
-            <van-field v-model="profile.email" label="邮箱" placeholder="用于账号找回" type="email" />
-            <van-field v-model="profile.qq" label="QQ" placeholder="选填" />
-            <van-field v-model="profile.birthday" label="生日" placeholder="YYYY-MM-DD" />
-            <van-field v-model="profile.avatar" label="头像" placeholder="头像 URL" />
-          </van-cell-group>
-          <div class="blk-btn"><van-button block round color="#1677ff" native-type="submit" :loading="saving">保存资料</van-button></div>
-        </van-form>
-      </div>
-
-      <div class="card">
-        <div class="blk-title">修改密码</div>
-        <van-form @submit="savePassword">
-          <van-cell-group inset>
-            <van-field v-model="pwd.oldPassword" type="password" label="当前密码" />
-            <van-field v-model="pwd.newPassword" type="password" label="新密码" placeholder="6-20 位" />
-            <van-field v-model="pwd.confirmPassword" type="password" label="确认新密码" />
-          </van-cell-group>
-          <div class="blk-btn"><van-button block round plain color="#1677ff" native-type="submit" :loading="savingPwd">修改密码</van-button></div>
-        </van-form>
+        <van-cell title="基础信息" icon="contact" is-link @click="navigateTo('/profile')" />
+        <van-cell title="修改密码" icon="lock" is-link @click="navigateTo('/password')" />
       </div>
 
       <div class="card">
@@ -74,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { ref } from 'vue'
 import { showToast } from 'vant'
 import { navigateTo } from '#app'
 import type { Member } from '@matecloud/core'
@@ -89,46 +65,15 @@ const { clear } = useMemberSession()
 
 const loading = ref(true)
 const member = ref<Member | null>(null)
-const profile = reactive({ nickname: '', email: '', qq: '', birthday: '', avatar: '' })
-const pwd = reactive({ oldPassword: '', newPassword: '', confirmPassword: '' })
-const saving = ref(false)
-const savingPwd = ref(false)
 
 async function load() {
   loading.value = true
   try {
     member.value = await api.memberInfo()
-    const m = member.value!
-    profile.nickname = m.nickname || ''
-    profile.email = m.email || ''
-    profile.qq = m.qq || ''
-    profile.birthday = m.birthday || ''
-    profile.avatar = m.avatar || ''
   } catch (e: any) { showToast(e?.message || '加载失败') }
   finally { loading.value = false }
 }
 onMounted(load)
-
-async function saveProfile() {
-  saving.value = true
-  try {
-    member.value = await api.memberUpdateProfile({ ...profile })
-    showToast('资料已更新')
-  } catch (e: any) { showToast(e?.message || '保存失败') }
-  finally { saving.value = false }
-}
-
-async function savePassword() {
-  if (pwd.newPassword.length < 6 || pwd.newPassword.length > 20) { showToast('新密码长度 6-20 位'); return }
-  if (pwd.newPassword !== pwd.confirmPassword) { showToast('两次输入的新密码不一致'); return }
-  savingPwd.value = true
-  try {
-    await api.memberChangePassword(pwd.oldPassword, pwd.newPassword)
-    pwd.oldPassword = pwd.newPassword = pwd.confirmPassword = ''
-    showToast('密码修改成功')
-  } catch (e: any) { showToast(e?.message || '修改失败') }
-  finally { savingPwd.value = false }
-}
 
 async function doLogout() {
   try { await api.memberLogout() } catch { /* 会话已失效也继续本地清理 */ }
@@ -149,7 +94,5 @@ async function doLogout() {
 .stat span { font-size: 11px; color: rgba(0,0,0,0.6); margin-top: 2px; }
 .entry-card { padding: 4px 0; overflow: hidden; }
 .entry-card :deep(.van-cell) { background: transparent; }
-.blk-title { font-size: 14px; font-weight: 700; color: rgba(0,0,0,0.88); margin: 2px 4px 10px; }
-.blk-btn { margin: 14px 14px 4px; }
 .logout-row { margin-top: 18px; }
 </style>
