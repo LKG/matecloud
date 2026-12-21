@@ -14,6 +14,8 @@
       </header>
 
       <main class="cal-stage">
+        <!-- 左列: 今日详情 + 日历海报 -->
+        <div class="cal-col-main">
         <!-- ===== 今日详情(置顶常驻, 不折叠) ===== -->
         <section class="cal-detail">
           <div class="cd-head">今日详情 · 农历 / 历法</div>
@@ -117,8 +119,9 @@
             </div>
           </div>
         </section>
+        </div>
 
-        <!-- ===== 功能折叠区 ===== -->
+        <!-- ===== 功能折叠区(右列: 提醒 / 推荐) ===== -->
         <section class="cal-panels">
           <van-collapse v-model="activePanels" accordion-icon-position="left">
             <!-- 今日推荐 -->
@@ -751,6 +754,12 @@ watch(isLoggedIn, () => loadMonthReminders())
 .link { color: var(--cal-accent); cursor: pointer; text-decoration: underline; }
 
 .cal-stage { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; }
+.cal-col-main { min-width: 0; }
+/* 桌面端: 左日历 / 右提醒双栏; 移动端堆叠为单列 */
+@media (min-width: 920px) {
+  .cal-stage { max-width: 1120px; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+  .cal-panels { margin-top: 0; position: sticky; top: 14px; }
+}
 
 /* ===== 海报卡片 ===== */
 .poster {
@@ -840,7 +849,7 @@ watch(isLoggedIn, () => loadMonthReminders())
 .lg-txt.fest { color: #e06a8b; } .lg-txt.term { color: #2d6a4f; }
 
 /* ===== 功能折叠区 ===== */
-.cal-panels { margin-top: 16px; }
+.cal-panels { margin-top: 16px; min-width: 0; }
 .cal-panels :deep(.van-hairline--top-bottom::after),
 .cal-panels :deep(.van-collapse-item--border::after) { display: none; }
 .cal-panels :deep(.van-collapse-item) { background: rgba(255,255,255,.82); border-radius: 12px; margin-bottom: 10px; overflow: hidden; backdrop-filter: blur(6px); }
