@@ -132,6 +132,7 @@ public class MemberAuthService {
         }
 
         StpMemberUtil.login(id);
+        StpMemberUtil.stampProfile(member.getNickname(), member.getUsername(), member.getMobile());
         log.info("[member] 注册成功 memberId={} username={} mobile={}", id, username, cmd.mobile());
         return new MemberAuthResult(StpMemberUtil.tokenName(), StpMemberUtil.tokenValue(),
                 StpMemberUtil.tokenTimeout(), memberRepository.findById(id).getMember(), false);
@@ -186,6 +187,7 @@ public class MemberAuthService {
 
         boolean remember = Boolean.TRUE.equals(cmd.remember());
         StpMemberUtil.login(m.getId(), remember);
+        StpMemberUtil.stampProfile(m.getNickname(), m.getUsername(), m.getMobile());
         // 强制改密标记(后台对沉睡导入账号加固): 登录后前端据此引导改密
         boolean needChange = aggregate.pwdChangeRequired();
         log.info("[member] 登录成功 memberId={} needPwdChange={}", m.getId(), needChange);

@@ -72,4 +72,15 @@ public final class StpMemberUtil {
     public static void logout() {
         STP_LOGIC.logout();
     }
+
+    /**
+     * 登录/注册成功后把会员可读档案写入 member session, 供后台"在线会员"列表直接展示
+     * (对齐 admin session 存 username/realName 的做法)。仅在 login 之后调用,
+     * 否则 STP_LOGIC.getSession() 会因无当前会话而报错。
+     */
+    public static void stampProfile(String nickname, String username, String mobile) {
+        STP_LOGIC.getSession().set("nickname", nickname);
+        STP_LOGIC.getSession().set("username", username);
+        STP_LOGIC.getSession().set("mobile", mobile);
+    }
 }

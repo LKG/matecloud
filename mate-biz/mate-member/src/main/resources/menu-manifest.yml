@@ -73,3 +73,15 @@ menus:
         type: C
         icon: LogIn
         sort: 5
+      # ---- 在线会员 ----
+      - code: member.online
+        name: 在线会员
+        nameEn: Online Members
+        path: /member/online-members
+        component: member/MemberOnlineList
+        perms: member:online:list
+        type: C
+        icon: Wifi
+        sort: 6
+        children:
+          - { code: member.online.kick, name: 强制下线, perms: member:online:kick, type: F, sort: 1 }

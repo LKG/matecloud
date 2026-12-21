@@ -59,6 +59,10 @@ export const memberAdminApi = {
 
   // 会员登录日志
   pageLoginLogs: (params?: Q) => client.get<any, Result<PageResult<MemberLoginLog>>>('/member/admin/login-logs', { params }),
+
+  // 在线会员(C 端会员会话) —— 查看 / 强制下线
+  onlineMembers: (params?: Q) => client.get<any, Result<PageResult<any>>>('/member/admin/online', { params }),
+  kickOnlineMember: (memberId: string) => client.post<any, Result<void>>(`/member/admin/online/${memberId}/kick`),
 }
 
 // ── C 端自助 /member (优先 member token; 单体联调兼容 admin 会话 + memberId 参数) ──
